@@ -1,0 +1,60 @@
+﻿id,filename,text,start_sec,end_sec,duration_sec,sample_rate,channels,source_id,source_filename
+MT0001_001,audio/MT0001_SG001.wav,"Sáng nay, tui thức dậy hơi trễ một chút.",0,2.99,2.99,24000,1,MT0001,SG001.wav
+MT0001_002,audio/MT0001_SG002.wav,"Ngoài trời nắng lên rồi, mấy tia nắng vàng chiếu qua khe cửa, nghe tiếng chim hót líu lo trên hàng cây trước nhà.",2.79,10.49,7.7,24000,1,MT0001,SG002.wav
+MT0001_003,audio/MT0001_SG003.wav,"Tui xuống bếp, pha một ly cà phê sữa đá, rồi ngồi trước hiên nhà ngắm đường phố bắt đầu nhộn nhịp.",10.29,17.16,6.86,24000,1,MT0001,SG003.wav
+MT0001_004,audio/MT0001_SG004.wav,"Ở Sài Gòn là vậy đó, sáng sớm lúc nào cũng đông vui.",16.95,21.24,4.29,24000,1,MT0001,SG004.wav
+MT0001_005,audio/MT0001_SG005.wav,"Người thì chạy đi làm, người đưa con đi học, người ghé mua ổ bánh mì nóng giòn.",21.04,26.75,5.71,24000,1,MT0001,SG005.wav
+MT0001_006,audio/MT0001_SG006.wav,"Có cô bán xôi đầu hẻm vừa thấy tui đã cười: “Ủa, "".",26.54,30.78,4.24,24000,1,MT0001,SG006.wav
+MT0001_007,audio/MT0001_SG007.wav,"""nay đi làm trễ hả con?”. Tui cười rồi trả lời: “Dạ,""",30.58,35.13,4.55,24000,1,MT0001,SG007.wav
+MT0001_008,audio/MT0001_SG008.wav,"""hôm nay con hơi bận chút xíu cô ơi!"". Thiệt tình, sống ở thành phố này lâu rồi",34.93,40.63,5.7,24000,1,MT0001,SG008.wav
+MT0001_009,audio/MT0001_SG009.wav,"mà tui vẫn thích cái không khí thân quen như vậy. Có khi chỉ là một lời hỏi thăm, một nụ cười hay một ly cà phê bình dân thôi, cũng",40.43,49.2,8.77,24000,1,MT0001,SG009.wav
+MT0001_010,audio/MT0001_SG010.wav,"cũng đủ làm cho ngày mới trở nên dễ chịu hơn nhiều. Chiều nay, nếu trời không mưa, chắc tui sẽ ghé thăm mấy người bạn cũ.",49.0,57.1,8.1,24000,1,MT0001,SG010.wav
+MT0001_011,audio/MT0001_SG011.wav,"Lâu quá rồi, không biết tụi nó dạo này ra sao nữa!",56.9,60.64,3.74,24000,1,MT0001,SG011.wav
+MT0002_001,audio/MT0002_SG001.wav,"Chiều nay, tôi định ghé qua nhà một người bạn ở ngoại ô Sài Gòn. Trời vừa tạnh mưa,",0.0,5.91,5.91,24000,1,MT0002,SG001.wav
+MT0002_002,audio/MT0002_SG002.wav,"Con đường nhỏ còn đọng nước, những chiếc lá me bay lả tả theo từng cơn gió nhẹ.",5.83,11.65,5.82,24000,1,MT0002,SG002.wav
+MT0002_003,audio/MT0002_SG003.wav,"Tôi chạy xe chậm lại, nhìn mấy hàng quán ven đường đang bắt đầu lên đèn.",11.57,16.64,5.07,24000,1,MT0002,SG003.wav
+MT0002_004,audio/MT0002_SG004.wav,"Có một tiệm bánh xèo nhỏ nằm ngay góc phố, mùi bánh thơm phức bay ra tận ngoài đường, làm tôi tự nhiên thấy đói bụng.",16.56,24.94,8.38,24000,1,MT0002,SG004.wav
+MT0002_005,audio/MT0002_SG005.wav,"Tôi tấp xe vào lề, gọi một phần bánh xèo với rau sống và chén nước mắm chua ngọt.",24.86,30.67,5.81,24000,1,MT0002,SG005.wav
+MT0002_006,audio/MT0002_SG006.wav,"Cô chủ quán vui vẻ hỏi: “Lâu quá mới thấy ghé, dạo này công việc sao rồi?”.",30.59,36.28,5.69,24000,1,MT0002,SG006.wav
+MT0002_007,audio/MT0002_SG007.wav,"Tôi cười, nói rằng mọi chuyện cũng ổn, chỉ có điều cuối năm hơi nhiều việc, chạy tới chạy lui suốt ngày.",36.2,44.12,7.92,24000,1,MT0002,SG007.wav
+MT0002_008,audio/MT0002_SG008.wav,"Ăn xong, tôi tiếp tục lên xe.",44.04,46.57,2.53,24000,1,MT0002,SG008.wav
+MT0002_009,audio/MT0002_SG009.wav,"Gió chiều thổi qua hàng cây, mang theo chút hơi lạnh dễ chịu.",46.49,51.1,4.61,24000,1,MT0002,SG009.wav
+MT0002_010,audio/MT0002_SG010.wav,"Tôi chợt nghĩ, đôi khi niềm vui chẳng cần điều gì lớn lao.",51.02,55.84,4.82,24000,1,MT0002,SG010.wav
+MT0002_011,audio/MT0002_SG011.wav,"Một bữa ăn ngon, một lời hỏi thăm, hay một buổi chiều thong thả như vầy cũng đủ khiến lòng mình nhẹ nhõm.",55.76,63.39,7.63,24000,1,MT0002,SG011.wav
+MT0002_012,audio/MT0002_SG012.wav,"Sài Gòn đông đúc là vậy, nhưng vẫn có những góc nhỏ bình yên khiến người ta muốn quay về.",63.31,70.08,6.77,24000,1,MT0002,SG012.wav
+MT0003_001,audio/MT0003_SG001.wav,"Ao thu lạnh lẽo nước trong veo,",0.0,2.25,2.25,24000,1,MT0003,SG001.wav
+MT0003_002,audio/MT0003_SG002.wav,"Một chiếc thuyền câu bé tẻo teo.",2.5,4.95,2.45,24000,1,MT0003,SG002.wav
+MT0003_003,audio/MT0003_SG003.wav,"Sóng biếc theo làn hơi gợn tí,",5.25,7.75,2.5,24000,1,MT0003,SG003.wav
+MT0003_004,audio/MT0003_SG004.wav,"Lá vàng trước gió khẽ đưa vèo.",7.9,10.85,2.95,24000,1,MT0003,SG004.wav
+MT0003_005,audio/MT0003_SG005.wav,"Tầng mây lơ lửng trời xanh ngắt,",11.3,13.5,2.2,24000,1,MT0003,SG005.wav
+MT0003_006,audio/MT0003_SG006.wav,"Ngõ trúc quanh co khách vắng teo.",13.65,16.55,2.9,24000,1,MT0003,SG006.wav
+MT0003_007,audio/MT0003_SG007.wav,"Tựa gối buông cần lâu chẳng được,",16.95,19.45,2.5,24000,1,MT0003,SG007.wav
+MT0003_008,audio/MT0003_SG008.wav,"Cá đâu đớp động dưới chân bèo.",19.75,22.5,2.75,24000,1,MT0003,SG008.wav
+MT0004_001,audio/MT0004_SG001.wav,"Sáng thứ Bảy, ngày 12 tháng 12 năm 2026, tôi có hẹn với một người bạn đi mua sắm ở trung tâm thành phố.",0.0,7.93,7.99,24000,1,MT0004,SG001.wav
+MT0004_002,audio/MT0004_SG002.wav,"Khoảng 8 giờ 30 phút, chúng tôi gặp nhau tại một quán cà phê trên đường Nguyễn Huệ.",7.93,13.13,5.3,24000,1,MT0004,SG002.wav
+MT0004_003,audio/MT0004_SG003.wav,"Tôi gọi một ly cà phê sữa đá giá 35.000 đồng, còn bạn tôi chọn một ly trà đào giá 45.000 đồng.",13.13,20.39,7.36,24000,1,MT0004,SG003.wav
+MT0004_004,audio/MT0004_SG004.wav,"Sau đó, chúng tôi ghé một cửa hàng điện máy để xem chiếc máy tính mới.Nhân viên giới thiệu mẫu máy có bộ nhớ 16 GB.",20.39,28.58,8.29,24000,1,MT0004,SG004.wav
+MT0004_005,audio/MT0004_SG005.wav,"ổ cứng 1 TB và màn hình 15,6 inch.Giá niêm yết là 24 triệu 500 nghìn đồng.",28.58,35.79,7.31,24000,1,MT0004,SG005.wav
+MT0004_006,audio/MT0004_SG006.wav,"Nhưng cửa hàng đang giảm giá 10 phần trăm. Tôi tính đi tính lại",35.79,39.83,4.14,24000,1,MT0004,SG006.wav
+MT0004_007,audio/MT0004_SG007.wav,"Cuối cùng quyết định chưa mua vì muốn tham khảo thêm vài nơi khác.",39.83,43.7,3.97,24000,1,MT0004,SG007.wav
+MT0004_008,audio/MT0004_SG008.wav,"Đến trưa, hai đứa ghé một quán cơm gần đó.",43.7,46.9,3.3,24000,1,MT0004,SG008.wav
+MT0004_009,audio/MT0004_SG009.wav,"Bữa ăn hết 180.000 đồng, mỗi người trả một nửa.",46.9,50.9,4.1,24000,1,MT0004,SG009.wav
+MT0004_010,audio/MT0004_SG010.wav,"Chiều về, tôi ghé siêu thị mua thêm rau, thịt và trái cây hết 325.000 đồng.",50.9,57.07,6.27,24000,1,MT0004,SG010.wav
+MT0004_011,audio/MT0004_SG011.wav,"Một ngày đi chơi không tốn quá nhiều tiền, nhưng lại có khá nhiều chuyện vui để kể.",57.07,62.36,5.39,24000,1,MT0004,SG011.wav
+MT0004_012,audio/MT0004_SG012.wav,"Tôi nghĩ đôi khi dành ra vài trăm nghìn đồng để thư giãn cũng là một cách chăm sóc bản thân.",62.36,68.55,6.29,24000,1,MT0004,SG012.wav
+MT0005_001,audio/MT0005_SG001.wav,"Sáng hôm ấy, tôi thức dậy khi ánh nắng vừa chạm vào khung cửa sổ.",0.0,4.69,4.69,24000,1,MT0005,MT0005_SG001.wav
+MT0005_002,audio/MT0005_SG002.wav,"Ngoài đường, hàng lá me bay nhẹ trong gió, tạo thành những chiếc bóng nhỏ đung đưa trên mặt đường.",4.49,7.865,3.375,24000,1,MT0005,MT0005_SG002.wav
+MT0005_003,audio/MT0005_SG003.wav,"Tiếng xe máy bắt đầu vang lên, xen lẫn tiếng rao hàng quen thuộc của một buổi sáng Sài Gòn.",7.665,11.075,3.41,24000,1,MT0005,MT0005_SG003.wav
+MT0005_004,audio/MT0005_SG004.wav,"Tôi nhớ những ngày còn nhỏ, mỗi lần về thăm mẹ quê, tôi thường thức dậy thật sớm để phụ mẹ chuẩn bị bữa sáng.",10.875,16.83,5.955,24000,1,MT0005,MT0005_SG004.wav
+MT0005_005,audio/MT0005_SG005.wav,"Mẹ hay nấu một nồi cháo nóng, luộc thêm mấy quả trứng rồi gọi cả nhà xuống ăn.",16.63,20.595,3.965,24000,1,MT0005,MT0005_SG005.wav
+MT0005_006,audio/MT0005_SG006.wav,"Mẹ quê tôi không nói nhiều, nhưng lúc nào cũng quan tâm đến từng người.",20.395,24.25,3.855,24000,1,MT0005,MT0005_SG006.wav
+MT0005_007,audio/MT0005_SG007.wav,"Mỗi lần đi xa, mẹ lại dặn dò đủ chuyện, từ việc ăn uống đến chuyện đi đứng cẩn thận.",24.05,26.335,2.285,24000,1,MT0005,MT0005_SG007.wav
+MT0005_008,audio/MT0005_SG008.wav,"Bây giờ sống ở thành phố, công việc đôi khi bận rộn đến mức tôi quên mất thời gian.",26.135,31.575,5.44,24000,1,MT0005,MT0005_SG008.wav
+MT0005_009,audio/MT0005_SG009.wav,"Có hôm chạy xe qua những con đường đông nghẹt, tôi chỉ mong được dừng lại một chút, ngồi dưới hàng cây và nghe gió thổi.",31.375,37.37,5.995,24000,1,MT0005,MT0005_SG009.wav
+MT0005_010,audio/MT0005_SG010.wav,"Những hàng lá me bay trước mặt khiến tôi chợt nhớ đến con đường nhỏ ngày xưa, nơi có căn nhà mái ngói và tiếng mẹ gọi mỗi buổi chiều.",37.17,45.745,8.575,24000,1,MT0005,MT0005_SG010.wav
+MT0005_011,audio/MT0005_SG011.wav,"Cuối tuần này, tôi dự định gọi điện về quê hỏi thăm mẹ.",45.545,50.57,5.025,24000,1,MT0005,MT0005_SG011.wav
+MT0005_012,audio/MT0005_SG012.wav,"Tôi muốn kể cho mẹ nghe vài chuyện vui, hỏi xem vườn rau sau nhà có xanh tốt không, đàn gà nhỏ đã lớn chưa và trời quê dạo này có mưa nhiều không.",50.37,58.215,7.845,24000,1,MT0005,MT0005_SG012.wav
+MT0005_013,audio/MT0005_SG013.wav,Có thể tôi sẽ đặt một chuyến xe về thăm mẹ vào tuần tới.,58.015,65.9,7.885,24000,1,MT0005,MT0005_SG013.wav
+MT0005_014,audio/MT0005_SG014.wav,Cuộc sống đôi khi không cần quá nhiều điều lớn lao.,65.7,73.13,7.43,24000,1,MT0005,MT0005_SG014.wav
+MT0005_015,audio/MT0005_SG015.wav,"Chỉ cần một buổi sáng yên tĩnh, một tách cà phê thơm, một lời hỏi thăm chân thành...",72.93,83.045,10.115,24000,1,MT0005,MT0005_SG015.wav
+MT0005_016,audio/MT0005_SG016.wav,"Và biết rằng ở đâu đó vẫn có người đang chờ mình trở về, như vậy đã đủ ấm lòng.",82.845,95.086,12.241,24000,1,MT0005,MT0005_SG016.wav

@@ -1,0 +1,59 @@
+audio/MT0001_SG001.wav|Sáng nay, tui thức dậy hơi trễ một chút.|minh-thu
+audio/MT0001_SG002.wav|Ngoài trời nắng lên rồi, mấy tia nắng vàng chiếu qua khe cửa, nghe tiếng chim hót líu lo trên hàng cây trước nhà.|minh-thu
+audio/MT0001_SG003.wav|Tui xuống bếp, pha một ly cà phê sữa đá, rồi ngồi trước hiên nhà ngắm đường phố bắt đầu nhộn nhịp.|minh-thu
+audio/MT0001_SG004.wav|Ở Sài Gòn là vậy đó, sáng sớm lúc nào cũng đông vui.|minh-thu
+audio/MT0001_SG005.wav|Người thì chạy đi làm, người đưa con đi học, người ghé mua ổ bánh mì nóng giòn.|minh-thu
+audio/MT0001_SG006.wav|Có cô bán xôi đầu hẻm vừa thấy tui đã cười: “Ủa, ".|minh-thu
+audio/MT0001_SG007.wav|"nay đi làm trễ hả con?”. Tui cười rồi trả lời: “Dạ,"|minh-thu
+audio/MT0001_SG008.wav|"hôm nay con hơi bận chút xíu cô ơi!". Thiệt tình, sống ở thành phố này lâu rồi|minh-thu
+audio/MT0001_SG009.wav|mà tui vẫn thích cái không khí thân quen như vậy. Có khi chỉ là một lời hỏi thăm, một nụ cười hay một ly cà phê bình dân thôi, cũng|minh-thu
+audio/MT0001_SG010.wav|cũng đủ làm cho ngày mới trở nên dễ chịu hơn nhiều. Chiều nay, nếu trời không mưa, chắc tui sẽ ghé thăm mấy người bạn cũ.|minh-thu
+audio/MT0001_SG011.wav|Lâu quá rồi, không biết tụi nó dạo này ra sao nữa!|minh-thu
+audio/MT0002_SG001.wav|Chiều nay, tôi định ghé qua nhà một người bạn ở ngoại ô Sài Gòn. Trời vừa tạnh mưa,|minh-thu
+audio/MT0002_SG002.wav|Con đường nhỏ còn đọng nước, những chiếc lá me bay lả tả theo từng cơn gió nhẹ.|minh-thu
+audio/MT0002_SG003.wav|Tôi chạy xe chậm lại, nhìn mấy hàng quán ven đường đang bắt đầu lên đèn.|minh-thu
+audio/MT0002_SG004.wav|Có một tiệm bánh xèo nhỏ nằm ngay góc phố, mùi bánh thơm phức bay ra tận ngoài đường, làm tôi tự nhiên thấy đói bụng.|minh-thu
+audio/MT0002_SG005.wav|Tôi tấp xe vào lề, gọi một phần bánh xèo với rau sống và chén nước mắm chua ngọt.|minh-thu
+audio/MT0002_SG006.wav|Cô chủ quán vui vẻ hỏi: “Lâu quá mới thấy ghé, dạo này công việc sao rồi?”.|minh-thu
+audio/MT0002_SG007.wav|Tôi cười, nói rằng mọi chuyện cũng ổn, chỉ có điều cuối năm hơi nhiều việc, chạy tới chạy lui suốt ngày.|minh-thu
+audio/MT0002_SG008.wav|Ăn xong, tôi tiếp tục lên xe.|minh-thu
+audio/MT0002_SG009.wav|Gió chiều thổi qua hàng cây, mang theo chút hơi lạnh dễ chịu.|minh-thu
+audio/MT0002_SG010.wav|Tôi chợt nghĩ, đôi khi niềm vui chẳng cần điều gì lớn lao.|minh-thu
+audio/MT0002_SG011.wav|Một bữa ăn ngon, một lời hỏi thăm, hay một buổi chiều thong thả như vầy cũng đủ khiến lòng mình nhẹ nhõm.|minh-thu
+audio/MT0002_SG012.wav|Sài Gòn đông đúc là vậy, nhưng vẫn có những góc nhỏ bình yên khiến người ta muốn quay về.|minh-thu
+audio/MT0003_SG001.wav|Ao thu lạnh lẽo nước trong veo,|minh-thu
+audio/MT0003_SG002.wav|Một chiếc thuyền câu bé tẻo teo.|minh-thu
+audio/MT0003_SG003.wav|Sóng biếc theo làn hơi gợn tí,|minh-thu
+audio/MT0003_SG004.wav|Lá vàng trước gió khẽ đưa vèo.|minh-thu
+audio/MT0003_SG005.wav|Tầng mây lơ lửng trời xanh ngắt,|minh-thu
+audio/MT0003_SG006.wav|Ngõ trúc quanh co khách vắng teo.|minh-thu
+audio/MT0003_SG007.wav|Tựa gối buông cần lâu chẳng được,|minh-thu
+audio/MT0003_SG008.wav|Cá đâu đớp động dưới chân bèo.|minh-thu
+audio/MT0004_SG001.wav|Sáng thứ Bảy, ngày 12 tháng 12 năm 2026, tôi có hẹn với một người bạn đi mua sắm ở trung tâm thành phố.|minh-thu
+audio/MT0004_SG002.wav|Khoảng 8 giờ 30 phút, chúng tôi gặp nhau tại một quán cà phê trên đường Nguyễn Huệ.|minh-thu
+audio/MT0004_SG003.wav|Tôi gọi một ly cà phê sữa đá giá 35.000 đồng, còn bạn tôi chọn một ly trà đào giá 45.000 đồng.|minh-thu
+audio/MT0004_SG004.wav|Sau đó, chúng tôi ghé một cửa hàng điện máy để xem chiếc máy tính mới.Nhân viên giới thiệu mẫu máy có bộ nhớ 16 GB.|minh-thu
+audio/MT0004_SG005.wav|ổ cứng 1 TB và màn hình 15,6 inch.Giá niêm yết là 24 triệu 500 nghìn đồng.|minh-thu
+audio/MT0004_SG006.wav|Nhưng cửa hàng đang giảm giá 10 phần trăm. Tôi tính đi tính lại|minh-thu
+audio/MT0004_SG007.wav|Cuối cùng quyết định chưa mua vì muốn tham khảo thêm vài nơi khác.|minh-thu
+audio/MT0004_SG008.wav|Đến trưa, hai đứa ghé một quán cơm gần đó.|minh-thu
+audio/MT0004_SG009.wav|Bữa ăn hết 180.000 đồng, mỗi người trả một nửa.|minh-thu
+audio/MT0004_SG010.wav|Chiều về, tôi ghé siêu thị mua thêm rau, thịt và trái cây hết 325.000 đồng.|minh-thu
+audio/MT0004_SG011.wav|Một ngày đi chơi không tốn quá nhiều tiền, nhưng lại có khá nhiều chuyện vui để kể.|minh-thu
+audio/MT0004_SG012.wav|Tôi nghĩ đôi khi dành ra vài trăm nghìn đồng để thư giãn cũng là một cách chăm sóc bản thân.|minh-thu
+audio/MT0005_SG001.wav|Sáng hôm ấy, tôi thức dậy khi ánh nắng vừa chạm vào khung cửa sổ.|minh-thu
+audio/MT0005_SG002.wav|Ngoài đường, hàng lá me bay nhẹ trong gió, tạo thành những chiếc bóng nhỏ đung đưa trên mặt đường.|minh-thu
+audio/MT0005_SG003.wav|Tiếng xe máy bắt đầu vang lên, xen lẫn tiếng rao hàng quen thuộc của một buổi sáng Sài Gòn.|minh-thu
+audio/MT0005_SG004.wav|Tôi nhớ những ngày còn nhỏ, mỗi lần về thăm mẹ quê, tôi thường thức dậy thật sớm để phụ mẹ chuẩn bị bữa sáng.|minh-thu
+audio/MT0005_SG005.wav|Mẹ hay nấu một nồi cháo nóng, luộc thêm mấy quả trứng rồi gọi cả nhà xuống ăn.|minh-thu
+audio/MT0005_SG006.wav|Mẹ quê tôi không nói nhiều, nhưng lúc nào cũng quan tâm đến từng người.|minh-thu
+audio/MT0005_SG007.wav|Mỗi lần đi xa, mẹ lại dặn dò đủ chuyện, từ việc ăn uống đến chuyện đi đứng cẩn thận.|minh-thu
+audio/MT0005_SG008.wav|Bây giờ sống ở thành phố, công việc đôi khi bận rộn đến mức tôi quên mất thời gian.|minh-thu
+audio/MT0005_SG009.wav|Có hôm chạy xe qua những con đường đông nghẹt, tôi chỉ mong được dừng lại một chút, ngồi dưới hàng cây và nghe gió thổi.|minh-thu
+audio/MT0005_SG010.wav|Những hàng lá me bay trước mặt khiến tôi chợt nhớ đến con đường nhỏ ngày xưa, nơi có căn nhà mái ngói và tiếng mẹ gọi mỗi buổi chiều.|minh-thu
+audio/MT0005_SG011.wav|Cuối tuần này, tôi dự định gọi điện về quê hỏi thăm mẹ.|minh-thu
+audio/MT0005_SG012.wav|Tôi muốn kể cho mẹ nghe vài chuyện vui, hỏi xem vườn rau sau nhà có xanh tốt không, đàn gà nhỏ đã lớn chưa và trời quê dạo này có mưa nhiều không.|minh-thu
+audio/MT0005_SG013.wav|Có thể tôi sẽ đặt một chuyến xe về thăm mẹ vào tuần tới.|minh-thu
+audio/MT0005_SG014.wav|Cuộc sống đôi khi không cần quá nhiều điều lớn lao.|minh-thu
+audio/MT0005_SG015.wav|Chỉ cần một buổi sáng yên tĩnh, một tách cà phê thơm, một lời hỏi thăm chân thành...|minh-thu
+audio/MT0005_SG016.wav|Và biết rằng ở đâu đó vẫn có người đang chờ mình trở về, như vậy đã đủ ấm lòng.|minh-thu
