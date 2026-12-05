@@ -72,6 +72,22 @@ python scripts/convert_csv_metadata.py \
   --output data/minh-thu/metadata_pipe.txt
 ```
 
+PowerShell (multi-line uses backtick, not `\`):
+
+```powershell
+python scripts/convert_csv_metadata.py `
+  --source-root data/minh-thu `
+  --metadata data/minh-thu/metadata.csv `
+  --speaker minh-thu `
+  --output data/minh-thu/metadata_pipe.txt
+```
+
+One-liner (PowerShell / cmd / bash):
+
+```
+python scripts/convert_csv_metadata.py --source-root data/minh-thu --metadata data/minh-thu/metadata.csv --speaker minh-thu --output data/minh-thu/metadata_pipe.txt
+```
+
 The script auto-detects the CSV format. Since `minh-thu` audio is already 24 kHz
 mono WAV, no conversion is performed — only the pipe-separated metadata is written.
 
@@ -80,6 +96,19 @@ mono WAV, no conversion is performed — only the pipe-separated metadata is wri
 ```bash
 python scripts/audit_vietnamese_frontend.py \
   --metadata data/minh-thu/metadata_pipe.txt
+```
+
+PowerShell:
+
+```powershell
+python scripts/audit_vietnamese_frontend.py `
+  --metadata data/minh-thu/metadata_pipe.txt
+```
+
+One-liner:
+
+```
+python scripts/audit_vietnamese_frontend.py --metadata data/minh-thu/metadata_pipe.txt
 ```
 
 ### Step 3 — Preprocess dataset
@@ -91,6 +120,23 @@ python scripts/prepare_vietnamese_dataset.py \
   --output-dataset dataset_vi_minh_thu \
   --output-training training/vi_minh_thu \
   --clean
+```
+
+PowerShell:
+
+```powershell
+python scripts/prepare_vietnamese_dataset.py `
+  --source-root data/minh-thu `
+  --metadata data/minh-thu/metadata_pipe.txt `
+  --output-dataset dataset_vi_minh_thu `
+  --output-training training/vi_minh_thu `
+  --clean
+```
+
+One-liner:
+
+```
+python scripts/prepare_vietnamese_dataset.py --source-root data/minh-thu --metadata data/minh-thu/metadata_pipe.txt --output-dataset dataset_vi_minh_thu --output-training training/vi_minh_thu --clean
 ```
 
 Outputs written to:
@@ -118,6 +164,12 @@ $VIRTUAL_ENV/bin/accelerate launch train_first.py \
   --config_path ../configs/config_minh_thu_v2_stage1.yml
 ```
 
+PowerShell one-liner:
+
+```powershell
+cd StyleTTS2; & "$env:VIRTUAL_ENV\Scripts\accelerate.exe" launch train_first.py --config_path ../configs/config_minh_thu_v2_stage1.yml
+```
+
 The `pretrained_model` line inside that file points to:
 ```
 ~/.cache/huggingface/hub/models--contextboxai--Kokoro-Vietnamese/
@@ -131,6 +183,12 @@ $VIRTUAL_ENV/bin/accelerate launch train_second.py \
   --config_path ../configs/config_minh_thu_v2_stage2.yml
 ```
 
+PowerShell one-liner (from `StyleTTS2/`):
+
+```powershell
+& "$env:VIRTUAL_ENV\Scripts\accelerate.exe" launch train_second.py --config_path ../configs/config_minh_thu_v2_stage2.yml
+```
+
 Checkpoints are written to `StyleTTS2/logs/kokoro-vi-minh-thu-v2/` (git-ignored).
 
 ### Step 6 — Test a checkpoint
@@ -142,6 +200,12 @@ python scripts/gradio_vietnamese_checkpoint.py \
   --audio-dir dataset_vi_minh_thu/audio \
   --speakers training/vi_minh_thu/speakers.json \
   --device cpu
+```
+
+PowerShell one-liner (from repo root):
+
+```powershell
+python scripts/gradio_vietnamese_checkpoint.py --log-dir StyleTTS2/logs/kokoro-vi-minh-thu-v2 --cache-dir gradio_cache/minh-thu-v2 --audio-dir dataset_vi_minh_thu/audio --speakers training/vi_minh_thu/speakers.json --device cpu
 ```
 
 Open http://localhost:7860 — select a Stage 2 checkpoint and speaker from the dropdowns.
@@ -164,6 +228,12 @@ python scripts/extract_voicepack.py \
   --device cpu
 ```
 
+PowerShell one-liner:
+
+```powershell
+python scripts/extract_voicepack.py --model StyleTTS2/logs/kokoro-vi-minh-thu-v2/first_stage.pth --audio-dir dataset_vi_minh_thu/audio --output voices/minh_thu.pt --device cpu
+```
+
 Then launch the official Gradio app (voice is already registered in `core.py`):
 
 ```bash
@@ -184,6 +254,12 @@ python scripts/split_audio_chunks.py \
   --output-dir data/my-voice-v2 \
   --max-duration 20 \
   --model medium
+```
+
+PowerShell one-liner:
+
+```powershell
+python scripts/split_audio_chunks.py --source-root data/my-voice --metadata data/my-voice/metadata.csv --output-dir data/my-voice-v2 --max-duration 20 --model medium
 ```
 
 Then continue from Step 1 using the split output directory.
