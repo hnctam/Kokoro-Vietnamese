@@ -13,9 +13,18 @@ Supports two CSV formats (auto-detected from the header):
     DM0001_001,audio/DM0001_SG001.wav,"Transcript",...
     WAV files are used as-is (already 24 kHz mono).
 
+Grouped layout (written by train_separate.py) — use --voice-dir:
+    data/<voice>/voice/MT0001/MT0001_SG001.wav, metadata.csv
+    data/<voice>/voice/MT0002/...
+  Loops over every voice/*/metadata.csv and writes one combined pipe file at
+  data/<voice>/metadata_pipe.txt with rows voice/MT0001/MT0001_SG001.wav|text|<voice>.
+
 Output: audio/xxx.wav|transcript|speaker_label  (pipe-separated)
 
-Usage:
+Usage (grouped layout):
+    python scripts/convert_csv_metadata.py --voice-dir data/minh_thu
+
+Usage (single CSV):
     python scripts/convert_csv_metadata.py \
         --source-root /path/to/diem-my-v2 \
         --metadata /path/to/diem-my-v2/metadata.csv \
@@ -135,14 +144,60 @@ def convert(args: argparse.Namespace) -> None:
         print(f"Skipped {skipped} rows (see stderr above)")
 
 
+def convert_voice_dir(voice_dir: Path, speaker: str | None, output: Path | None) -> None:
+    """Combine every <voice_dir>/voice/*/metadata.csv into one pipe file."""
+    voice_dir = voice_dir.resolve()
+    groups_dir = voice_dir / "voice"
+    csvs = sorted(groups_dir.glob("*/metadata.csv"))
+    if not csvs:
+        sys.exit(f"no metadata.csv found under {groups_dir}/*/")
+    speaker = speaker or voice_dir.name
+    output = (output or voice_dir / "metadata_pipe.txt").resolve()
+
+    rows_out: list[str] = []
+    skipped = 0
+    for csv_path in csvs:
+        group = csv_path.parent
+        n = 0
+        with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                name = (r.get("filename") or "").strip()
+                text = (r.get("text") or "").strip()
+                wav = group / Path(name).name
+                if not name or not text or not wav.exists():
+                    print(f"  skip {group.name}: {name or '<empty>'} (missing text/audio)", file=sys.stderr)
+                    skipped += 1
+                    continue
+                rel = wav.relative_to(voice_dir).as_posix()
+                rows_out.append(f"{rel}|{text}|{speaker}")
+                n += 1
+        print(f"  {group.name}: {n} clips")
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(rows_out) + "\n")
+    print(f"\nWrote {len(rows_out)} rows from {len(csvs)} folders -> {output}")
+    if skipped:
+        print(f"Skipped {skipped} rows (see stderr above)")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Convert CSV metadata to pipe format and convert MP3 → WAV")
-    parser.add_argument("--source-root", type=Path, required=True, help="Dataset root (diem-my/)")
-    parser.add_argument("--metadata", type=Path, required=True, help="Source CSV metadata file")
-    parser.add_argument("--speaker", type=str, default="diem-my", help="Speaker label to embed in the output")
-    parser.add_argument("--output", type=Path, required=True, help="Output pipe-separated metadata file")
-    return parser.parse_args()
+    parser.add_argument("--voice-dir", type=Path, help="Voice dir with voice/*/metadata.csv, e.g. data/minh_thu (grouped layout)")
+    parser.add_argument("--source-root", type=Path, help="Dataset root (single-CSV mode)")
+    parser.add_argument("--metadata", type=Path, help="Source CSV metadata file (single-CSV mode)")
+    parser.add_argument("--speaker", type=str, default=None, help="Speaker label (default: voice dir name, or diem-my in single-CSV mode)")
+    parser.add_argument("--output", type=Path, help="Output pipe file (default in --voice-dir mode: <voice-dir>/metadata_pipe.txt)")
+    args = parser.parse_args()
+    if not args.voice_dir and not (args.source_root and args.metadata and args.output):
+        parser.error("use --voice-dir, or all of --source-root, --metadata and --output")
+    return args
 
 
 if __name__ == "__main__":
-    convert(parse_args())
+    _args = parse_args()
+    if _args.voice_dir:
+        convert_voice_dir(_args.voice_dir, _args.speaker, _args.output)
+    else:
+        _args.speaker = _args.speaker or "diem-my"
+        convert(_args)

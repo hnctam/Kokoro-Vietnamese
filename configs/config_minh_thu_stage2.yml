@@ -8,9 +8,9 @@ first_stage_path: "first_stage.pth"
 load_only_params: true
 second_stage_load_pretrained: false
 
-# Single-speaker fine-tuning config for voice: minh-thu (Stage 2)
+# Single-speaker fine-tuning config for voice: minh_thu (Stage 2)
 # Base model: Kokoro-Vietnamese larvoice (tiếng Việt) thay vì kokoro_base (tiếng Anh)
-log_dir: "logs/kokoro-vi-minh-thu-v2"
+log_dir: "logs/kokoro-vi-minh_thu-v2"
 
 data_params:
   train_data: "../training/vi_minh_thu/train_list.txt"

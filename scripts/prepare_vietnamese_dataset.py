@@ -197,7 +197,11 @@ def materialize_audio(source: Path, dest: Path, sample_rate: int, channels: int)
         dest.unlink()
 
     if sample_rate == 24000 and channels == 1:
-        dest.symlink_to(source.resolve())
+        try:
+            dest.symlink_to(source.resolve())
+        except OSError:
+            # Windows without admin/Developer Mode cannot create symlinks.
+            shutil.copy2(source, dest)
         return
 
     subprocess.run(
