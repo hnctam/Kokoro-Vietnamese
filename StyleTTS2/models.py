@@ -863,11 +863,21 @@ def build_model(args, text_aligner, pitch_extractor, bert):
 
 def load_checkpoint(model, optimizer, path, load_only_params=True, ignore_modules=[]):
     state = torch.load(path, map_location="cpu")
-    params = state["net"]
+    # Training checkpoints wrap weights in {"net": ...}; the released inference
+    # kokoro_vi.pth is the flat {module: state_dict} dict.
+    params = state["net"] if "net" in state else state
     for key in model:
         if key in params and key not in ignore_modules:
-            print("%s loaded" % key)
-            model[key].load_state_dict(params[key], strict=False)
+            sd = params[key]
+            # Match the "module." (DataParallel) prefix of the target model.
+            model_wrapped = next(iter(model[key].state_dict())).startswith("module.")
+            sd_wrapped = next(iter(sd)).startswith("module.")
+            if sd_wrapped and not model_wrapped:
+                sd = {k[len("module."):]: v for k, v in sd.items()}
+            elif model_wrapped and not sd_wrapped:
+                sd = {"module." + k: v for k, v in sd.items()}
+            res = model[key].load_state_dict(sd, strict=False)
+            print("%s loaded (missing=%d, unexpected=%d)" % (key, len(res.missing_keys), len(res.unexpected_keys)))
     _ = [model[key].eval() for key in model]
 
     if not load_only_params:

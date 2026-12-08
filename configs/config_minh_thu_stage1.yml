@@ -3,6 +3,7 @@ epochs: 20
 epochs_1st: 20
 epochs_2nd: 20
 save_freq: 1
+max_len: 100   # lowered from default 200 to fit a 6 GB GPU
 pretrained_model: "../training/kokoro_vi.pth"
 first_stage_path: "first_stage.pth"
 load_only_params: true

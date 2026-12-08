@@ -29,5 +29,7 @@ voices/*.pt
 *.voicepack.pt
 docs/WORKLOG.md
 docs/superpowers/
+
+/logs/
 /dataset_vi_minh_thu/
 /data/minh_thu/
