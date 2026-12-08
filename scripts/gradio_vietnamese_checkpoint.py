@@ -227,8 +227,13 @@ def merge_audio_chunks_with_crossfade(
     return merged.astype(np.float32, copy=False)
 
 
-def converted_model_path(checkpoint_path: Path, cache_dir: Path) -> Path:
-    return cache_dir / f'{checkpoint_path.stem}_kokoro.pth'
+def converted_model_path(
+    checkpoint_path: Path,
+    cache_dir: Path,
+    base_predictor_path: Path | None = None,
+) -> Path:
+    suffix = f'_basepred_{base_predictor_path.stem}' if base_predictor_path else ''
+    return cache_dir / f'{checkpoint_path.stem}_kokoro{suffix}.pth'
 
 
 def voicepack_path(
@@ -245,23 +250,36 @@ def voicepack_path(
     return cache_dir / f'{checkpoint_path.stem}{speaker_part}_voicepack.pt'
 
 
-def convert_checkpoint(checkpoint_path: Path, output_path: Path) -> Path:
+def convert_checkpoint(
+    checkpoint_path: Path,
+    output_path: Path,
+    base_predictor_path: Path | None = None,
+) -> Path:
     import torch
 
     checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=False)
     net = checkpoint['net']
 
-    def ensure_module_prefix(state_dict):
-        return {
-            (f'module.{key}' if not key.startswith('module.') else key): value
-            for key, value in state_dict.items()
-        }
+    def normalize_module_prefix(state_dict):
+        # KModel expects keys WITHOUT module. prefix.
+        # Strip the prefix when present (DataParallel-trained Stage 2 checkpoints),
+        # leave as-is when absent (accelerate/single-GPU Stage 1 checkpoints).
+        if any(k.startswith('module.') for k in state_dict.keys()):
+            return {k[len('module.'):] if k.startswith('module.') else k: v
+                    for k, v in state_dict.items()}
+        return state_dict
 
     kokoro_weights = {}
     for key in ['bert', 'bert_encoder', 'predictor', 'text_encoder', 'decoder']:
         if key not in net:
             raise KeyError(f'{checkpoint_path} is missing inference component {key!r}')
-        kokoro_weights[key] = ensure_module_prefix(net[key])
+        kokoro_weights[key] = normalize_module_prefix(net[key])
+
+    if base_predictor_path is not None:
+        base = torch.load(base_predictor_path, map_location='cpu', weights_only=True)
+        if 'predictor' not in base:
+            raise KeyError(f'{base_predictor_path} has no predictor key')
+        kokoro_weights['predictor'] = normalize_module_prefix(base['predictor'])
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(kokoro_weights, output_path)
@@ -316,6 +334,8 @@ class VietnameseCheckpointPredictor:
         device: str,
         num_voice_samples: int,
         checkpoint_strategy: str = 'best',
+        voice_override: Path | None = None,
+        base_predictor_path: Path | None = None,
     ):
         self.log_dir = log_dir
         self.cache_dir = cache_dir
@@ -326,17 +346,32 @@ class VietnameseCheckpointPredictor:
         self.device = device
         self.num_voice_samples = num_voice_samples
         self.checkpoint_strategy = checkpoint_strategy
+        self.voice_override = voice_override
+        self.base_predictor_path = base_predictor_path
+        self.base_model_path: Path | None = None  # set via set_base_model()
+        self.voice_dir = None  # set after init via set_voice_dir()
         self._lock = threading.Lock()
         self._loaded: LoadedCheckpoint | None = None
         self._model = None
         self._pipeline = None
         self._voice = None
 
+    def set_voice_dir(self, voice_dir: Path | None) -> None:
+        self.voice_dir = voice_dir
+
+    def set_base_model(self, base_model_path: Path | None) -> None:
+        self.base_model_path = base_model_path
+
     def available_speakers(self) -> list[str]:
         return speaker_choices(self.speakers_path)
 
     def available_stage2_checkpoints(self) -> list[str]:
         return stage2_checkpoint_choices(self.log_dir)
+
+    def available_external_voices(self) -> list[str]:
+        if self.voice_dir is None or not self.voice_dir.exists():
+            return []
+        return sorted(p.stem for p in self.voice_dir.glob('*.pt'))
 
     def _select_checkpoint(self, selected_checkpoint: str | None = None) -> tuple[Path, Path | None, str]:
         selected_checkpoint = (selected_checkpoint or '').strip()
@@ -375,8 +410,38 @@ class VietnameseCheckpointPredictor:
         from kokoro import KModel, KPipeline
 
         with self._lock:
+            # When --base-model is set, skip StyleTTS2 conversion entirely
+            if self.base_model_path is not None:
+                already_loaded = (
+                    self._loaded is not None
+                    and self._loaded.checkpoint_path == self.base_model_path
+                    and not force
+                )
+                if not already_loaded:
+                    self._model = None
+                    self._pipeline = None
+                    self._voice = None
+                    gc.collect()
+                    kmodel = KModel(
+                        repo_id='hexgrad/Kokoro-82M',
+                        model=str(self.base_model_path),
+                    ).to(self.device).eval()
+                    self._model = kmodel
+                    self._pipeline = KPipeline(lang_code='v', repo_id='hexgrad/Kokoro-82M', model=kmodel)
+                    # voice will be loaded per-predict from external_voice dropdown
+                    self._voice = None
+                    self._loaded = LoadedCheckpoint(
+                        checkpoint_path=self.base_model_path,
+                        converted_path=self.base_model_path,
+                        voicepack_path=self.base_model_path,
+                        style_encoder_checkpoint=None,
+                        speaker=None,
+                        status=f'Base model {self.base_model_path.name} on {self.device}',
+                    )
+                return self._loaded
+
             checkpoint_path, style_encoder_checkpoint, strategy = self._select_checkpoint(selected_checkpoint)
-            converted_path = converted_model_path(checkpoint_path, self.cache_dir)
+            converted_path = converted_model_path(checkpoint_path, self.cache_dir, self.base_predictor_path)
             vp_path = voicepack_path(
                 checkpoint_path,
                 self.cache_dir,
@@ -385,18 +450,23 @@ class VietnameseCheckpointPredictor:
             )
 
             if needs_refresh(checkpoint_path, converted_path):
-                convert_checkpoint(checkpoint_path, converted_path)
-            if needs_voicepack_refresh(checkpoint_path, vp_path, style_encoder_checkpoint):
-                ensure_voicepack(
-                    checkpoint_path=checkpoint_path,
-                    output_path=vp_path,
-                    audio_dir=self.audio_dir,
-                    num_samples=self.num_voice_samples,
-                    device=self.device,
-                    style_encoder_checkpoint=style_encoder_checkpoint,
-                    metadata_path=self.metadata_path,
-                    speaker=speaker,
+                convert_checkpoint(
+                    checkpoint_path,
+                    converted_path,
+                    base_predictor_path=self.base_predictor_path,
                 )
+            if self.voice_override is None:
+                if needs_voicepack_refresh(checkpoint_path, vp_path, style_encoder_checkpoint):
+                    ensure_voicepack(
+                        checkpoint_path=checkpoint_path,
+                        output_path=vp_path,
+                        audio_dir=self.audio_dir,
+                        num_samples=self.num_voice_samples,
+                        device=self.device,
+                        style_encoder_checkpoint=style_encoder_checkpoint,
+                        metadata_path=self.metadata_path,
+                        speaker=speaker,
+                    )
 
             already_loaded = (
                 self._loaded is not None
@@ -426,12 +496,15 @@ class VietnameseCheckpointPredictor:
                 repo_id='hexgrad/Kokoro-82M',
                 model=kmodel,
             )
-            self._voice = torch.load(vp_path, map_location='cpu', weights_only=True)
+            actual_vp_path = self.voice_override if self.voice_override is not None else vp_path
+            self._voice = torch.load(actual_vp_path, map_location='cpu', weights_only=True)
 
             status = (
                 f'Loaded {strategy} checkpoint {checkpoint_path.name} on {self.device}; '
-                f'converted={converted_path.name}; voicepack={vp_path.name}'
+                f'converted={converted_path.name}; voicepack={actual_vp_path.name}'
             )
+            if self.base_predictor_path is not None:
+                status += f'; predictor=base({self.base_predictor_path.name})'
             if style_encoder_checkpoint is not None:
                 status += f'; style_encoder={style_encoder_checkpoint.name}'
             if speaker is not None:
@@ -456,7 +529,9 @@ class VietnameseCheckpointPredictor:
         reload_latest: bool,
         speaker: str | None = None,
         selected_checkpoint: str | None = None,
+        external_voice_name: str | None = None,
     ) -> tuple[tuple[int, np.ndarray] | None, str, str]:
+        import torch as _torch
         if not text or not text.strip():
             return None, 'Enter Vietnamese text first.', ''
 
@@ -466,7 +541,15 @@ class VietnameseCheckpointPredictor:
             selected_checkpoint=selected_checkpoint,
         )
         assert self._pipeline is not None
-        assert self._voice is not None
+
+        voice = self._voice  # may be None for base_model mode
+        if external_voice_name and self.voice_dir is not None:
+            vp_path = self.voice_dir / f'{external_voice_name}.pt'
+            if vp_path.exists():
+                voice = _torch.load(vp_path, map_location='cpu', weights_only=True)
+
+        if voice is None:
+            return None, f'{loaded.status}; select an External voice from the dropdown.', ''
 
         chunks = []
         phoneme_chunks = []
@@ -474,7 +557,7 @@ class VietnameseCheckpointPredictor:
         for index, text_chunk in enumerate(text_chunks, start=1):
             for _, phonemes, audio in self._pipeline(
                 text_chunk,
-                voice=self._voice,
+                voice=voice,
                 speed=float(speed),
                 split_pattern=None,
             ):
@@ -488,6 +571,10 @@ class VietnameseCheckpointPredictor:
 
         crossfade_samples = round(SAMPLE_RATE * DEFAULT_CROSSFADE_MS / 1000)
         audio = merge_audio_chunks_with_crossfade(chunks, crossfade_samples)
+        # Normalize to prevent clipping artifacts (fine-tuned models can exceed ±1.0)
+        peak = np.abs(audio).max()
+        if peak > 0.95:
+            audio = audio * (0.95 / peak)
         status = f'{loaded.status}; chunks={len(text_chunks)}; crossfade={DEFAULT_CROSSFADE_MS}ms'
         return (SAMPLE_RATE, audio), status, '\n'.join(phoneme_chunks)
 
@@ -505,6 +592,7 @@ def build_demo(predictor: VietnameseCheckpointPredictor):
         gr.Markdown('# Kokoro Vietnamese Checkpoint Predictor')
         speakers = predictor.available_speakers()
         stage2_checkpoints = predictor.available_stage2_checkpoints()
+        external_voices = predictor.available_external_voices()
         with gr.Row():
             text = gr.Textbox(
                 label='Vietnamese text',
@@ -516,7 +604,12 @@ def build_demo(predictor: VietnameseCheckpointPredictor):
             speaker = gr.Dropdown(
                 choices=speakers,
                 value=speakers[0] if speakers else None,
-                label='Speaker',
+                label='Speaker (trained voicepack)',
+            )
+            external_voice = gr.Dropdown(
+                choices=external_voices,
+                value=external_voices[0] if external_voices else None,
+                label='External voice (overrides Speaker)',
             )
             checkpoint = gr.Dropdown(
                 choices=stage2_checkpoints,
@@ -533,7 +626,7 @@ def build_demo(predictor: VietnameseCheckpointPredictor):
 
         predict_btn.click(
             predictor.predict,
-            inputs=[text, speed, reload_latest, speaker, checkpoint],
+            inputs=[text, speed, reload_latest, speaker, checkpoint, external_voice],
             outputs=[audio, status, phonemes],
         )
         reload_btn.click(
@@ -559,6 +652,37 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
     parser.add_argument('--num-voice-samples', type=int, default=80)
     parser.add_argument('--checkpoint-strategy', choices=['best', 'latest'], default='latest')
+    parser.add_argument(
+        '--voice-override',
+        type=Path,
+        default=None,
+        metavar='VOICEPACK.pt',
+        help='Use this existing .pt voicepack instead of generating one from training audio. '
+             'Useful for testing with a known-good larvoice speaker (e.g. ngoc_huyen.pt).',
+    )
+    parser.add_argument(
+        '--base-predictor',
+        type=Path,
+        default=None,
+        metavar='KOKORO_VI.pth',
+        help='Replace the fine-tuned duration predictor with the one from this kokoro .pth file. '
+             'Use kokoro_vi.pth to avoid Stage 1 predictor overfitting on small datasets.',
+    )
+    parser.add_argument(
+        '--voice-dir',
+        type=Path,
+        default=None,
+        metavar='DIR',
+        help='Directory of .pt voicepack files to show in the UI dropdown (e.g. HuggingFace voicepacks/).',
+    )
+    parser.add_argument(
+        '--base-model',
+        type=Path,
+        default=None,
+        metavar='KOKORO_VI.pth',
+        help='Serve this kokoro .pth directly (pure base, no fine-tuning). '
+             'Bypasses --log-dir checkpoint conversion. Use with --voice-dir.',
+    )
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=7860)
     parser.add_argument('--share', action='store_true')
@@ -577,7 +701,13 @@ def main() -> None:
         device=args.device,
         num_voice_samples=args.num_voice_samples,
         checkpoint_strategy=args.checkpoint_strategy,
+        voice_override=args.voice_override.resolve() if args.voice_override else None,
+        base_predictor_path=args.base_predictor.resolve() if args.base_predictor else None,
     )
+    if args.voice_dir:
+        predictor.set_voice_dir(args.voice_dir.resolve())
+    if args.base_model:
+        predictor.set_base_model(args.base_model.resolve())
     demo = build_demo(predictor)
     demo.launch(server_name=args.host, server_port=args.port, share=args.share)
 
