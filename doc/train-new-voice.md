@@ -72,6 +72,26 @@ hash -r   # clear shell command cache so venv binaries take precedence
 python -m pip install -e ".[training]"
 ```
 
+**Linux with uv** (venv created by `uv venv`, which does not ship pip, so
+`python -m pip` fails with "No module named pip"):
+
+```bash
+# First time only — create the venv with Python 3.12 and install dependencies
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install -e ".[training]"
+
+# Check that CUDA works
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+
+# First time only — create the default accelerate config (single GPU, fp32).
+# Written to ~/.cache/huggingface/accelerate/default_config.yaml; it only controls
+# how `accelerate launch` starts (GPU count, precision), not the model/training config.
+accelerate config default --mixed_precision no
+```
+
+Tested on RTX 2060 (6 GB): torch 2.15.0+cu132 includes `sm_75` kernels, so CUDA works.
+
 ### Step 1 — Convert metadata to pipe format
 
 Loops over every `data/minh_thu/voice/*/metadata.csv` and writes one combined
@@ -155,7 +175,31 @@ PYTORCH_ENABLE_MPS_FALLBACK=1 .venv/bin/accelerate launch \
   -p configs/config_minh_thu_stage1.yml
 ```
 
-Linux / Windows (from repo root):
+Linux (NVIDIA GPU) — **run from `StyleTTS2/`**, because the paths inside the config
+(`../training/...`, `../dataset_vi_minh_thu`) are relative to that directory. Running from the
+repo root fails with `FileNotFoundError: ../training/vi_minh_thu/train_list.txt`.
+`PYTORCH_ENABLE_MPS_FALLBACK` is Mac-only, skip it.
+
+First time only — download the base model into `training/`:
+
+```bash
+.venv/bin/python -c "from huggingface_hub import hf_hub_download; hf_hub_download('contextboxai/Kokoro-Vietnamese','kokoro_vi.pth',local_dir='training')"
+```
+
+Then train:
+
+```bash
+cd StyleTTS2
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True ../.venv/bin/accelerate launch \
+  train_first.py -p ../configs/config_minh_thu_stage1.yml
+```
+
+> **6 GB GPU (RTX 2060):** with the default `max_len` (200) stage 1 hits `CUDA out of memory`
+> even at `batch_size: 1`. `configs/config_minh_thu_stage1.yml` sets `max_len: 100` to fit.
+> The released `kokoro_vi.pth` is a flat inference-format dict (no `net` key, `module.` prefixes);
+> `load_checkpoint` in `StyleTTS2/models.py` handles both that and full training checkpoints.
+
+Windows (from repo root):
 
 ```bash
 $VIRTUAL_ENV/bin/accelerate launch StyleTTS2/train_first.py \
