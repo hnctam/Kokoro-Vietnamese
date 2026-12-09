@@ -109,7 +109,13 @@ def main(config_path):
     optimizer_params = Munch(config["optimizer_params"])
 
     train_list, val_list = get_data_path_list(train_path, val_path)
-    device = "cuda"
+    import torch
+    if torch.backends.mps.is_available():
+        device = "mps"
+    elif torch.cuda.is_available():
+        device = "cuda"
+    else:
+        device = "cpu"
 
     train_dataloader = build_dataloader(
         train_list,
@@ -291,7 +297,8 @@ def main(config_path):
     loss_test_record = list([])
 
     criterion = nn.L1Loss()  # F0 loss (regression)
-    torch.cuda.empty_cache()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     stft_loss = MultiResolutionSTFTLoss().to(device)
 
@@ -539,7 +546,7 @@ def main(config_path):
                 y = waves[bib][
                     (random_start * 2) * 300 : ((random_start + mel_len) * 2) * 300
                 ]
-                wav.append(torch.from_numpy(y).to(device))
+                wav.append(torch.from_numpy(y).float().to(device))
 
                 # style reference (better to be different from the GT)
                 random_start = np.random.randint(0, mel_length - mel_len_st)
@@ -800,7 +807,7 @@ def main(config_path):
                     ) = batch
                     with torch.no_grad():
                         mask = length_to_mask(mel_input_length // (2**n_down)).to(
-                            "cuda"
+                            device
                         )
                         text_mask = length_to_mask(input_lengths).to(texts.device)
 
@@ -866,7 +873,7 @@ def main(config_path):
                             (random_start * 2) * 300 : ((random_start + mel_len) * 2)
                             * 300
                         ]
-                        wav.append(torch.from_numpy(y).to(device))
+                        wav.append(torch.from_numpy(y).float().to(device))
 
                     wav = torch.stack(wav).float().detach()
 

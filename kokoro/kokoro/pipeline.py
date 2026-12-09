@@ -4,6 +4,8 @@ from huggingface_hub import hf_hub_download
 from loguru import logger
 from misaki import en, espeak
 from vig2p import VI_FIXUPS as VI_PHONEME_FIXUPS
+from vig2p import VietnameseG2P
+from vig2p.core import WORD_RE, tokenize_text
 from typing import Callable, Generator, List, Optional, Tuple, Union
 import re
 import torch
@@ -66,8 +68,27 @@ def _fix_vi_phonemes(phonemes: str, source_text: str | None = None) -> str:
     return phonemes
 
 
+# Bare (unaccented, no apostrophe) words that the sea_g2p English lexicon
+# mis-reads. "Im" alone comes back as English "I'm" (aɪm), while the Vietnamese
+# word "im" (quiet, as in "Im lặng") is ˈim. Apostrophe forms such as "I'm"
+# are not matched, so they keep the English reading.
+VI_BARE_TOKEN_OVERRIDES = {'im': 'ˈim'}
+
+
 def _phonemize_vi_text(text: str, g2p) -> str:
-    return g2p.many([text])[0]
+    if not isinstance(g2p, VietnameseG2P):
+        return g2p.many([text])[0]
+    # vig2p phonemizes one token at a time, so it cannot apply the override
+    # with sentence context. Walk the tokens here and defer to vig2p otherwise.
+    pieces = []
+    for token in tokenize_text(text):
+        if token.isspace():
+            pieces.append(' ')
+        elif WORD_RE.match(token) and token.lower() in VI_BARE_TOKEN_OVERRIDES:
+            pieces.append(VI_BARE_TOKEN_OVERRIDES[token.lower()])
+        else:
+            pieces.append(g2p(token))
+    return ''.join(pieces).strip()
 
 
 class KPipeline:

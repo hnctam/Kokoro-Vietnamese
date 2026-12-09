@@ -48,6 +48,17 @@ class VietnameseFrontendTest(unittest.TestCase):
         self.assertIn('ʂˈaːw sˈaːw', result.phonemes)
         self.assertIn('stˈɑːɹt stˈaɪl', result.phonemes)
 
+    def test_bare_im_is_vietnamese_not_english_contraction(self):
+        pipeline = KPipeline(lang_code='v', model=False)
+
+        result = list(pipeline('Im lặng là vàng', voice=None))[0]
+        self.assertTrue(result.phonemes.startswith('ˈim '))
+        self.assertNotIn('aɪm', result.phonemes)
+
+        # Apostrophe forms keep the English reading.
+        result = list(pipeline("I'm fine", voice=None))[0]
+        self.assertIn('aɪm', result.phonemes)
+
     def test_vietnamese_fixups_stay_consistent_across_entrypoints(self):
         self.assertEqual(TB_VI_FIXUPS, VI_FIXUPS)
         self.assertEqual(KOKORO_VI_FIXUPS, VI_FIXUPS)

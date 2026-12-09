@@ -165,14 +165,14 @@ class SLMAdversarialLoss(torch.nn.Module):
             y = waves[bib][
                 (random_start * 2) * 300 : ((random_start + mel_len) * 2) * 300
             ]
-            wav.append(torch.from_numpy(y).to(ref_text.device))
+            wav.append(torch.from_numpy(y).float().to(ref_text.device))
 
             if len(wav) >= self.batch_percentage * len(
                 waves
             ):  # prevent OOM due to longer lengths
                 break
 
-        if len(sp) <= 1:
+        if len(sp) == 0:
             return None
 
         sp = torch.stack(sp)

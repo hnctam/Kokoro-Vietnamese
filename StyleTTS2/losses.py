@@ -198,12 +198,20 @@ class WavLMLoss(torch.nn.Module):
         self.wd = wd
         self.resample = torchaudio.transforms.Resample(model_sr, slm_sr)
 
+    def _to_wavlm_input(self, x):
+        # WavLM expects [batch, time] (2D). Normalize 1D, 2D, or 3D inputs.
+        if x.dim() == 1:
+            x = x.unsqueeze(0)
+        elif x.dim() == 3:
+            x = x.squeeze(1)
+        return x
+
     def forward(self, wav, y_rec):
         with torch.no_grad():
-            wav_16 = self.resample(wav)
+            wav_16 = self.resample(self._to_wavlm_input(wav))
             wav_embeddings = self.wavlm(input_values=wav_16, output_hidden_states=True).hidden_states
-        y_rec_16 = self.resample(y_rec)
-        y_rec_embeddings = self.wavlm(input_values=y_rec_16.squeeze(1), output_hidden_states=True).hidden_states
+        y_rec_16 = self.resample(self._to_wavlm_input(y_rec))
+        y_rec_embeddings = self.wavlm(input_values=y_rec_16, output_hidden_states=True).hidden_states
 
         floss = 0
         for er, eg in zip(wav_embeddings, y_rec_embeddings):
@@ -212,7 +220,7 @@ class WavLMLoss(torch.nn.Module):
         return floss.mean()
 
     def generator(self, y_rec):
-        y_rec_16 = self.resample(y_rec)
+        y_rec_16 = self.resample(self._to_wavlm_input(y_rec))
         y_rec_embeddings = self.wavlm(input_values=y_rec_16, output_hidden_states=True).hidden_states
         y_rec_embeddings = torch.stack(y_rec_embeddings, dim=1).transpose(-1, -2).flatten(start_dim=1, end_dim=2)
         y_df_hat_g = self.wd(y_rec_embeddings)
@@ -222,9 +230,9 @@ class WavLMLoss(torch.nn.Module):
 
     def discriminator(self, wav, y_rec):
         with torch.no_grad():
-            wav_16 = self.resample(wav)
+            wav_16 = self.resample(self._to_wavlm_input(wav))
             wav_embeddings = self.wavlm(input_values=wav_16, output_hidden_states=True).hidden_states
-            y_rec_16 = self.resample(y_rec)
+            y_rec_16 = self.resample(self._to_wavlm_input(y_rec))
             y_rec_embeddings = self.wavlm(input_values=y_rec_16, output_hidden_states=True).hidden_states
 
             y_embeddings = torch.stack(wav_embeddings, dim=1).transpose(-1, -2).flatten(start_dim=1, end_dim=2)
@@ -244,7 +252,7 @@ class WavLMLoss(torch.nn.Module):
 
     def discriminator_forward(self, wav):
         with torch.no_grad():
-            wav_16 = self.resample(wav)
+            wav_16 = self.resample(self._to_wavlm_input(wav))
             wav_embeddings = self.wavlm(input_values=wav_16, output_hidden_states=True).hidden_states
             y_embeddings = torch.stack(wav_embeddings, dim=1).transpose(-1, -2).flatten(start_dim=1, end_dim=2)
 
