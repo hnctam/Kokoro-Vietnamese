@@ -175,9 +175,7 @@ PYTORCH_ENABLE_MPS_FALLBACK=1 .venv/bin/accelerate launch \
   -p configs/config_minh_thu_stage1.yml
 ```
 
-Linux (NVIDIA GPU) — **run from `StyleTTS2/`**, because the paths inside the config
-(`../training/...`, `../dataset_vi_minh_thu`) are relative to that directory. Running from the
-repo root fails with `FileNotFoundError: ../training/vi_minh_thu/train_list.txt`.
+Linux (NVIDIA GPU) — also from the repo root (all config paths are root-relative).
 `PYTORCH_ENABLE_MPS_FALLBACK` is Mac-only, skip it.
 
 First time only — download the base model into `training/` (it is not in the repo):
@@ -189,9 +187,9 @@ First time only — download the base model into `training/` (it is not in the r
 Then train:
 
 ```bash
-cd StyleTTS2
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True ../.venv/bin/accelerate launch \
-  train_first.py -p ../configs/config_minh_thu_stage1.yml
+mkdir -p logs
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True .venv/bin/accelerate launch \
+  StyleTTS2/train_first.py -p configs/config_minh_thu_stage1.yml 2>&1 | tee -a logs/stage1_minh_thu.log
 ```
 
 > **Known issues on a fresh checkout** (seen on RTX 2060, 6 GB):
@@ -218,37 +216,38 @@ PowerShell one-liner:
 
 The `pretrained_model` line inside that config points to:
 ```
-../training/kokoro_vi.pth        # i.e. training/kokoro_vi.pth in the repo root
+training/kokoro_vi.pth           # relative to the repo root
 ```
 
 Checkpoints are written to `StyleTTS2/logs/kokoro-vi-minh_thu-v2/` — including `first_stage.pth` at the end of training.
 
 ### Step 5 — Stage 2 training
 
-> **Config placement:** The stage 2 config file must live **outside** the log directory. If the config is inside the log dir, `train_second.py` throws `shutil.SameFileError` when it tries to copy it there. Store it at `training/config_minh_thu_stage2.yml`.
+> **Config placement:** Keep the stage 2 config **outside** the log directory (`configs/config_minh_thu_stage2.yml`). If it is inside the log dir, `train_second.py` throws `shutil.SameFileError` when it copies it there.
 
-> **Working directory:** `train_second.py` must run from the `StyleTTS2/` directory. The paths in `config_minh_thu_stage2.yml` (e.g. `../training/vi_minh_thu/train_list.txt`) are relative to that directory, not the repo root. Running from the repo root causes `FileNotFoundError`.
+> **Working directory:** Like stage 1, run from the **repo root**. All paths in `configs/config_minh_thu_stage2.yml` are root-relative.
 
-Mac (from `StyleTTS2/`, MPS GPU):
+Mac (from repo root, MPS GPU):
 
 ```bash
-cd StyleTTS2 && PYTORCH_ENABLE_MPS_FALLBACK=1 ../.venv/bin/accelerate launch \
+mkdir -p logs
+PYTORCH_ENABLE_MPS_FALLBACK=1 .venv/bin/accelerate launch \
   --config_file ~/.cache/huggingface/accelerate/default_config.yaml \
-  train_second.py \
-  -p ../training/config_minh_thu_stage2.yml 2>&1 | tee -a ../logs/stage2_minh_thu.log
+  StyleTTS2/train_second.py \
+  -p configs/config_minh_thu_stage2.yml 2>&1 | tee -a logs/stage2_minh_thu.log
 ```
 
-Linux / Windows (from `StyleTTS2/`):
+Linux / Windows (from repo root):
 
 ```bash
-cd StyleTTS2 && $VIRTUAL_ENV/bin/accelerate launch train_second.py \
-  -p ../training/config_minh_thu_stage2.yml
+$VIRTUAL_ENV/bin/accelerate launch StyleTTS2/train_second.py \
+  -p configs/config_minh_thu_stage2.yml
 ```
 
-PowerShell one-liner (from `StyleTTS2/`):
+PowerShell one-liner (from repo root):
 
 ```powershell
-cd StyleTTS2; & "$env:VIRTUAL_ENV\Scripts\accelerate.exe" launch train_second.py -p ../training/config_minh_thu_stage2.yml
+& "$env:VIRTUAL_ENV\Scripts\accelerate.exe" launch StyleTTS2/train_second.py -p configs/config_minh_thu_stage2.yml
 ```
 
 Accelerate config (`~/.cache/huggingface/accelerate/default_config.yaml`) for single-GPU / MPS:
@@ -265,7 +264,7 @@ Checkpoints are written to `StyleTTS2/logs/kokoro-vi-minh_thu-v2/` (git-ignored)
 
 #### Resuming or extending Stage 2 training
 
-To resume from a checkpoint or extend training beyond the original epoch count, edit `training/config_minh_thu_stage2.yml`:
+To resume from a checkpoint or extend training beyond the original epoch count, edit `configs/config_minh_thu_stage2.yml`:
 
 ```yaml
 # Resume from a specific checkpoint (filename only, looked up in log_dir)
@@ -389,7 +388,7 @@ These bugs affected the first training run of `minh_thu` and are now fixed in th
 
 **Symptom:** `train_second.py` crashed immediately with `shutil.SameFileError` on startup.  
 **Root cause:** The stage 2 config was placed inside the log directory. `train_second.py` tries to copy the config *into* the log directory; if it's already there, it throws.  
-**Fix:** Store the stage 2 config outside the log dir: `training/config_minh_thu_stage2.yml` (not inside `StyleTTS2/logs/`).
+**Fix:** Store the stage 2 config outside the log dir: `configs/config_minh_thu_stage2.yml` (not inside `StyleTTS2/logs/`).
 
 ---
 
@@ -473,7 +472,7 @@ Best checkpoint: `epoch_1st_00018` (val loss 0.319). `first_stage.pth` saved at 
 
 ### Stage 2 (train_second.py) — 20 epochs, Dec 6–7 2026
 
-Config: `training/config_minh_thu_stage2.yml`  
+Config: `configs/config_minh_thu_stage2.yml`  
 Checkpoints: `StyleTTS2/logs/kokoro-vi-minh_thu-v2/epoch_2nd_*.pth`  
 Hardware: Apple Silicon (MPS), single GPU
 
