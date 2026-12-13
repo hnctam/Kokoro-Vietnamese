@@ -125,6 +125,26 @@ One-liner:
 python scripts/audit_vietnamese_frontend.py --metadata data/minh_thu/metadata_pipe.txt
 ```
 
+Audit the **processed** dataset (run after Step 3; it contains `metadata.csv` with a `filename|text|speaker|speaker_label` header):
+
+```bash
+.venv/bin/python scripts/audit_vietnamese_frontend.py \
+  --metadata dataset_vi_minh_thu/metadata.csv --top 30
+```
+
+The output is printed to the terminal (stdout) as JSON. Without `--json`, the script also prints the collision groups below the JSON (only when groups are found); `--json` prints just the summary. Add `--fail-on-minimal-pairs` / `--fail-on-adapter-collisions` to make the command exit non-zero when collisions are found.
+
+Reading the output:
+
+| Field | Meaning | Healthy value |
+|-------|---------|---------------|
+| `unknown_rows`, `unknown_symbols` | Text that the Kokoro vocabulary cannot represent | `0`, `[]` |
+| `minimal_pair_failures` | Vietnamese minimal pairs (e.g. tone or vowel contrasts) that map to the same phonemes | `[]` |
+| `adapter_caused_groups` / `adapter_caused_word_pairs` | Words collapsed by the Kokoro adapter, not by `vig2p` | `0` |
+| `all_same_phoneme_groups` | Distinct words that produce identical phoneme strings | `0` |
+
+The audit checks **phoneme collisions only**. It does **not** report word coverage. To find words missing from the training text, compare the test corpus with `dataset_vi_minh_thu/metadata.csv` (words absent from `train_list.txt` are candidates for new recordings).
+
 ### Step 3 — Preprocess dataset
 
 ```bash
@@ -260,7 +280,36 @@ num_processes: 1
 use_cpu: false
 ```
 
-Checkpoints are written to `StyleTTS2/logs/kokoro-vi-minh_thu-v2/` (git-ignored).
+Checkpoints are written to `logs/kokoro-vi-minh_thu-v2/` (git-ignored).
+
+#### Resume after an interruption
+
+If the run stopped (terminal closed, Ctrl+C, crash), resume from the last **complete** checkpoint instead of starting over. Starting the command again without this step restarts at epoch 1 and overwrites the existing `epoch_2nd_*.pth` files.
+
+1. Find the last checkpoint (zero-indexed; `epoch_2nd_00003` = after epoch 4):
+
+   ```bash
+   ls -lt logs/kokoro-vi-minh_thu-v2/epoch_2nd_*.pth | head -3
+   ```
+
+2. Add this line to `configs/config_minh_thu_stage2.yml` (top level), with the filename from step 1:
+
+   ```yaml
+   second_stage_resume_path: "epoch_2nd_00003.pth"
+   ```
+
+3. Run the same Stage 2 command as above (Mac/Linux/PowerShell). Output is appended to the same log:
+
+   ```bash
+   PYTORCH_ENABLE_MPS_FALLBACK=1 .venv/bin/accelerate launch \
+     --config_file ~/.cache/huggingface/accelerate/default_config.yaml \
+     StyleTTS2/train_second.py \
+     -p configs/config_minh_thu_stage2.yml 2>&1 | tee -a logs/stage2_minh_thu.log
+   ```
+
+4. **Remove** the `second_stage_resume_path` line after the run is finished or when you start a new run. Otherwise the next run resumes from the old checkpoint.
+
+Check the resume in the log: the first line should read `Resuming the second stage model at ...`, and the next epoch should be the one after the checkpoint (`Epoch [5/20]` after `epoch_2nd_00003.pth`).
 
 #### Resuming or extending Stage 2 training
 
@@ -300,7 +349,7 @@ python scripts/gradio_vietnamese_checkpoint.py \
 
 ```bash
 python scripts/gradio_vietnamese_checkpoint.py \
-  --log-dir StyleTTS2/logs/kokoro-vi-minh_thu-v2 \
+  --log-dir logs/kokoro-vi-minh_thu-v2 \
   --cache-dir gradio_cache/minh_thu-v2 \
   --audio-dir dataset_vi_minh_thu/audio \
   --speakers training/vi_minh_thu/speakers.json \
@@ -436,37 +485,52 @@ wav.append(torch.from_numpy(y).float().to(ref_text.device))
 
 ## Training results — minh_thu (Dec 2026)
 
-### Stage 1 (train_first.py) — 20 epochs, Dec 6 2026
+### Stage 1 (train_first.py) — 20 epochs, Dec 10 2026
 
 Config: `configs/config_minh_thu_stage1.yml`  
 Base model: `training/kokoro_vi.pth`  
-Checkpoints: `StyleTTS2/logs/kokoro-vi-minh_thu-v2/epoch_1st_*.pth` + `first_stage.pth`  
+Checkpoints: `logs/kokoro-vi-minh_thu-v2/epoch_1st_*.pth` + `first_stage.pth`  
 Hardware: Apple Silicon (MPS), single GPU
 
-| Epoch | Checkpoint | Val loss |
-|-------|-----------|---------|
-| 1 | epoch_1st_00000 | 0.602 |
-| 2 | epoch_1st_00001 | 0.576 |
-| 3 | epoch_1st_00002 | 0.520 |
-| 4 | epoch_1st_00003 | 0.468 |
-| 5 | epoch_1st_00004 | 0.434 |
-| 6 | epoch_1st_00005 | 0.404 |
-| 7 | epoch_1st_00006 | 0.417 |
-| 8 | epoch_1st_00007 | 0.414 |
-| 9 | epoch_1st_00008 | 0.399 |
-| 10 | epoch_1st_00009 | 0.393 |
-| 11 | epoch_1st_00010 | 0.350 |
-| 12 | epoch_1st_00011 | 0.351 |
-| 13 | epoch_1st_00012 | 0.361 |
-| 14 | epoch_1st_00013 | 0.344 |
-| 15 | epoch_1st_00014 | 0.339 |
-| **16** | **epoch_1st_00015** | **0.338** ← best |
-| 17 | epoch_1st_00016 | 0.341 |
-| 18 | epoch_1st_00017 | 0.356 |
-| 19 | epoch_1st_00018 | **0.319** ← best overall |
-| 20 | epoch_1st_00019 | 0.320 |
+**Comparison of two runs.** Both used the same dataset, base model and hyperparameters; the only difference is the `max_len` settings (top-level and `slmadv_params`):
 
-Best checkpoint: `epoch_1st_00018` (val loss 0.319). `first_stage.pth` saved at end of epoch 20.
+| Run | `max_len` (top-level) | `slmadv_params.max_len` | Crop length | Time per epoch |
+|-----|----------------------:|------------------------:|------------:|---------------:|
+| Dec 8 (`max_len: 100`) | 100 | 500 | ~1.25 s | ~3 min |
+| Dec 10 (`max_len: 640`) | 640 | 640 | ~8 s | ~12 min |
+
+`max_len` is the number of mel frames kept per training sample (hop 300 at 24 kHz → 640 frames ≈ 8 s, covering ~91% of train clips). The "(640)" and "(100)" columns below refer to these two runs. Values are read from `train.log`: Mel, S2S, SLM are the epoch average over the logged steps; Val is the `Validation loss` printed at the end of each epoch.
+
+| Epoch | Mel (640) | Val (640) | S2S (640) | SLM (640) | Mel (100) | Val (100) | S2S (100) | SLM (100) |
+|------:|----------:|----------:|----------:|----------:|----------:|----------:|----------:|----------:|
+| 1 | 0.328 | 0.236 | 4.442 | 1.775 | 0.418 | 0.361 | 4.596 | 1.881 |
+| 2 | 0.230 | 0.236 | 2.588 | 1.227 | 0.313 | 0.242 | 2.884 | 1.340 |
+| 3 | 0.213 | 0.207 | 2.065 | 1.114 | 0.296 | 0.254 | 2.191 | 1.395 |
+| 4 | 0.208 | 0.205 | 1.650 | 1.023 | 0.287 | 0.268 | 1.744 | 1.325 |
+| 5 | 0.202 | 0.202 | 1.479 | 1.007 | 0.273 | 0.273 | 1.586 | 1.282 |
+| 6 | 0.199 | 0.199 | 1.236 | 1.005 | 0.276 | 0.269 | 1.407 | 1.165 |
+| 7 | 0.195 | 0.198 | 1.194 | 0.988 | 0.268 | 0.259 | 1.292 | 1.192 |
+| 8 | 0.192 | 0.195 | 1.028 | 0.966 | 0.271 | 0.263 | 1.153 | 1.144 |
+| 9 | 0.191 | 0.195 | 0.961 | 0.929 | 0.265 | 0.268 | 1.071 | 1.176 |
+| 10 | 0.189 | 0.194 | 1.024 | 0.978 | 0.252 | 0.259 | 0.973 | 1.204 |
+| 11 | 0.186 | 0.196 | 0.902 | 0.943 | 0.255 | 0.263 | 0.849 | 1.153 |
+| 12 | 0.187 | 0.194 | 0.929 | 0.951 | 0.253 | 0.264 | 0.810 | 1.135 |
+| 13 | 0.183 | 0.193 | 0.713 | 0.893 | 0.251 | 0.265 | 0.763 | 1.153 |
+| 14 | 0.183 | 0.193 | 0.694 | 0.873 | 0.253 | 0.209 | 0.720 | 1.089 |
+| 15 | 0.181 | 0.194 | 0.667 | 0.904 | 0.249 | 0.252 | 0.725 | 1.134 |
+| 16 | 0.180 | 0.194 | 0.642 | 0.851 | 0.250 | 0.253 | 0.641 | 1.156 |
+| 17 | 0.181 | 0.192 | 0.709 | 0.901 | 0.250 | 0.234 | 0.640 | 1.092 |
+| 18 | 0.178 | 0.191 | 0.548 | 0.850 | 0.253 | 0.260 | 0.599 | 1.084 |
+| 19 | 0.177 | 0.189 | 0.466 | 0.821 | 0.242 | 0.239 | 0.603 | 1.079 |
+| 20 | 0.176 | 0.191 | 0.580 | 0.828 | 0.238 | 0.264 | 0.539 | 1.110 |
+
+**Reading the table:**
+- Val loss of the 640 run decreases steadily from 0.236 to 0.189 (epoch 19) and is still slowly falling at epoch 20. The 100 run stays around 0.21–0.27 with no consistent downward trend.
+- Mel loss of the 640 run is lower at every epoch (0.176 at epoch 20 versus 0.238).
+- Gen and Disc losses are similar in both runs. Disc stays near 3.98, so the adversarial signal is weak in both.
+- Absolute loss values are not strictly comparable across the two `max_len` settings, because each sample covers a different amount of audio. Compare the trends, and confirm quality by listening to test sentences and by the ASR check (Step 6).
+
+Final checkpoint: `first_stage.pth` (saved at end of epoch 20). Use it for stage 1 testing and voicepack extraction.
 
 ---
 
