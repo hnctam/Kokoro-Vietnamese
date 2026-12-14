@@ -37,8 +37,8 @@ import numpy as np
 # ============================== CONFIG (tune here) ===========================
 CONFIG = {
     "sample_rate": 24000,   # output wav sample rate
-    "min_sec": 2.5,         # clips shorter than this are merged with a neighbour
-    "max_sec": 13.0,        # sentences longer than this are split at commas
+    "min_sec": 2.5,         # (unused: blocks are never merged across a [long pause])
+    "max_sec": 15.0,        # a [long pause] block is split only if its voiced length exceeds this
     "min_pause": 0.15,      # shortest silence (s) usable as a cut candidate
     "long_pause": 0.8,      # silence (s) that counts as a "[long pause]" tag
     "silence_db": -35.0,    # silence = this many dB below the loud level (95th pct)
@@ -221,49 +221,56 @@ def segment(
                 sys.exit("not enough pauses to align tags")
             block_bounds = [t0] + cuts + [t1]
 
-    units: list[tuple[str, float, float]] = []
+    # Each "[long pause]" block is one clip. Only a block whose voiced length
+    # exceeds max_sec is split (sentences first, then clauses), and the pieces
+    # are packed greedily so as few, as long, clips as possible result.
+    def voiced_len(a: float, b: float) -> float:
+        x, y = trim_bounds(audio, a, b, pad=0.0)
+        return y - x
+
+    result: list[tuple[str, float, float]] = []
     for blk, ba, bb in zip(blocks, block_bounds, block_bounds[1:]):
-        sents = split_sentences(blk)
-        cuts = align_units([n_syllables(x) for x in sents], ba, bb, pauses)
-        if cuts is None:
-            sys.exit(f"Only {len(pauses)} pauses found for {len(sents)} sentences; "
-                     f"try a smaller min_pause or larger silence_db.")
-        sb = [ba] + cuts + [bb]
-        units += [(x, sb[i], sb[i + 1]) for i, x in enumerate(sents)]
-
-    # split over-long sentences at clause boundaries when pauses allow it
-    refined: list[tuple[str, float, float]] = []
-    for text, a, b in units:
-        if b - a > max_sec:
-            clauses = split_clauses(text)
-            sub = align_units([n_syllables(c) for c in clauses], a, b, pauses) if len(clauses) > 1 else None
-            if sub is not None:
-                sb = [a] + sub + [b]
-                refined += [(c, sb[i], sb[i + 1]) for i, c in enumerate(clauses)]
+        if voiced_len(ba, bb) <= max_sec:
+            result.append((blk, ba, bb))
+            continue
+        pieces = None
+        for splitter in (split_sentences, split_clauses):
+            parts = splitter(blk)
+            if len(parts) < 2:
                 continue
-        refined.append((text, a, b))
-
-    # merge units shorter than min_sec with a neighbour (if it stays <= max_sec)
-    merged: list[tuple[str, float, float]] = []
-    for u in refined:
-        if merged and (merged[-1][2] - merged[-1][1] < min_sec) and (u[2] - merged[-1][1] <= max_sec):
-            p = merged.pop()
-            merged.append((p[0] + " " + u[0], p[1], u[2]))
-        else:
-            merged.append(u)
-    if len(merged) > 1 and merged[-1][2] - merged[-1][1] < min_sec \
-            and merged[-1][2] - merged[-2][1] <= max_sec:
-        last, prev = merged.pop(), merged.pop()
-        merged.append((prev[0] + " " + last[0], prev[1], last[2]))
-    return merged
+            cuts = align_units([n_syllables(x) for x in parts], ba, bb, pauses)
+            if cuts is None:
+                continue
+            sb = [ba] + cuts + [bb]
+            pieces = [(x, sb[i], sb[i + 1]) for i, x in enumerate(parts)]
+            if all(voiced_len(pa, pb) <= max_sec for _, pa, pb in pieces):
+                break
+        if pieces is None:
+            print(f"  warning: block of {voiced_len(ba, bb):.1f}s could not be split: {blk[:40]}...")
+            result.append((blk, ba, bb))
+            continue
+        packed: list[tuple[str, float, float]] = []
+        for u in pieces:
+            if packed and voiced_len(packed[-1][1], u[2]) <= max_sec:
+                pr = packed.pop()
+                packed.append((pr[0] + " " + u[0], pr[1], u[2]))
+            else:
+                packed.append(u)
+        result += packed
+    return result
 
 
 # ---------------------------------------------------------------------- main
-def load_entry(metadata: Path, key: str) -> dict:
+def load_entry(metadata: Path, key: str, voice: str = "") -> dict:
     with open(metadata, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     norm = key.replace("\\", "/")
     for r in rows:
+        # accept both CSV layouts: audio/script and filename/text
+        r["audio"] = r.get("audio") or r.get("filename") or ""
+        r["script"] = r.get("script") or r.get("text") or ""
+        if "voice" in r and r["voice"] and r["voice"] != voice:
+            continue
         if r["audio"] == norm or Path(r["audio"]).name == Path(norm).name or Path(r["audio"]).stem == Path(norm).stem:
             return r
     sys.exit(f"'{key}' not found in {metadata}")
@@ -292,7 +299,7 @@ def main() -> None:
     ap.add_argument("voice", help="voice name, e.g. minh_thu")
     ap.add_argument("audio", help="audio entry in the CSV, e.g. audio/minh_thu_0015.mp3")
     ap.add_argument("--metadata", type=Path, default=None, help="raw recordings CSV (default: data/<voice>/origin/metadata.csv)")
-    ap.add_argument("--out", type=Path, default=None, help="output dir (default: data/<voice>/voice/<source_id>)")
+    ap.add_argument("--out", type=Path, default=None, help="output dir (default: data/<voice>/audio/<source_id> if data/<voice>/audio exists, else data/<voice>/voice/<source_id>)")
     ap.add_argument("--source-id", default=None, help="e.g. MT0015 (default: derived from file number)")
     ap.add_argument("--min-sec", type=float, default=CONFIG["min_sec"], help="merge clips shorter than this")
     ap.add_argument("--max-sec", type=float, default=CONFIG["max_sec"], help="split sentences longer than this at commas")
@@ -306,16 +313,29 @@ def main() -> None:
     CONFIG["long_pause"] = args.long_pause
     voice_dir = resolve_voice_dir(args.voice)
     metadata = args.metadata or voice_dir / "origin" / "metadata.csv"
+    if not metadata.exists() and args.metadata is None:
+        metadata = ROOT / "data" / "inputs" / args.voice / "metadata.csv"
     if not metadata.exists():
         sys.exit(f"metadata not found: {metadata}")
-    entry = load_entry(metadata, args.audio)
+    entry = load_entry(metadata, args.audio, args.voice)
     audio_path = metadata.parent / entry["audio"]
     if not audio_path.exists():
         sys.exit(f"audio file not found: {audio_path}")
     m = re.search(r"(\d+)$", Path(entry["audio"]).stem)
     prefix = "".join(w[0] for w in re.split(r"[_\-\s]+", args.voice) if w).upper() or "AU"
-    source_id = args.source_id or (f"{prefix}{int(m.group(1)):04d}" if m else Path(entry["audio"]).stem)
-    out = args.out or voice_dir / "voice" / source_id
+    stem = Path(entry["audio"]).stem
+    row_id = (entry.get("id") or "").strip()
+    if args.source_id:
+        source_id, base = args.source_id, args.source_id
+    elif row_id:
+        # name from the CSV row: corpus_001_giang_my_001_01.wav
+        source_id, base = row_id, f"{row_id}_{stem}"
+    else:
+        source_id = f"{prefix}{int(m.group(1)):04d}" if m else stem
+        base = source_id
+    legacy = base == source_id
+    sub = "audio" if (voice_dir / "audio").is_dir() else "voice"
+    out = args.out or voice_dir / sub / source_id
 
     audio = decode_audio(audio_path)
     print(f"{audio_path.name}: {len(audio) / SR:.2f}s -> {out}")
@@ -326,9 +346,9 @@ def main() -> None:
         a, b = trim_bounds(audio, a, b, pad=CONFIG["pad_sec"])
         a = max(0.0, a - args.overlap)
         text = clean_for_training(text)
-        name = f"{source_id}_SG{i:03d}.wav"
+        name = f"{base}_SG{i:03d}.wav" if legacy else f"{base}_{i:02d}.wav"
         rows.append({
-            "id": f"{source_id}_{i:03d}", "filename": name, "text": text,
+            "id": f"{base}_{i:03d}" if legacy else f"{base}_{i:02d}", "filename": name, "text": text,
             "start_sec": round(a, 3), "end_sec": round(b, 3), "duration_sec": round(b - a, 3),
             "sample_rate": SR, "channels": 1, "source_id": source_id, "source_filename": name,
         })
@@ -339,7 +359,7 @@ def main() -> None:
     if not args.dry_run:
         # remove stale clips from a previous run with different segmentation
         keep = {r["filename"] for r in rows}
-        for old in out.glob(f"{source_id}_SG*.wav"):
+        for old in out.glob(f"{base}_SG*.wav" if legacy else f"{base}_[0-9]*.wav"):
             if old.name not in keep:
                 old.unlink()
         write_metadata(out, rows)
