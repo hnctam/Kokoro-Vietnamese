@@ -107,8 +107,8 @@ ASR_path: "StyleTTS2/Utils/ASR/epoch_00080.pth"
 PLBERT_dir: "StyleTTS2/Utils/PLBERT/"
 
 slmadv_params:
-  min_len: 60
-  max_len: 100
+  min_len: 100
+  max_len: 640
   batch_percentage: 1.0
   iter: 10
   thresh: 5

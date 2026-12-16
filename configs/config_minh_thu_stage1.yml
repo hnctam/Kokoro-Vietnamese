@@ -3,7 +3,7 @@ epochs: 20
 epochs_1st: 20
 epochs_2nd: 20
 save_freq: 1
-max_len: 100   # RTX 2060 (6 GB): keep at 100 (default 200 -> OOM); raise on bigger GPUs
+max_len: 640   # RTX 2060 (6 GB): keep at 100 (default 200 -> OOM); raise on bigger GPUs
 pretrained_model: "training/kokoro_vi.pth"
 first_stage_path: "first_stage.pth"
 load_only_params: true
@@ -108,8 +108,8 @@ ASR_path: "StyleTTS2/Utils/ASR/epoch_00080.pth"
 PLBERT_dir: "StyleTTS2/Utils/PLBERT/"
 
 slmadv_params:
-  min_len: 60
-  max_len: 100   # RTX 2060 (6 GB): if OOM, lower this (e.g. 300-360); not the same as top-level max_len
+  min_len: 100
+  max_len: 640   # RTX 2060 (6 GB): if OOM, lower this (e.g. 300-360); not the same as top-level max_len
   batch_percentage: 0.5
   iter: 10
   thresh: 5

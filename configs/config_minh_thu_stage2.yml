@@ -108,7 +108,7 @@ PLBERT_dir: "StyleTTS2/Utils/PLBERT/"
 
 slmadv_params:
   min_len: 100
-  max_len: 360
+  max_len: 640
   batch_percentage: 1.0
   iter: 10
   thresh: 5
