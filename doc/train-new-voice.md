@@ -383,11 +383,10 @@ Then re-run the same command above. Training will resume from the checkpoint and
 
 ```bash
 python scripts/gradio_vietnamese_checkpoint.py \
-  --log-dir StyleTTS2/logs/kokoro-vi-minh_thu-v2 \
+  --log-dir logs/kokoro-vi-minh_thu-v2 \
   --cache-dir gradio_cache/minh_thu-v2 \
   --audio-dir dataset_vi_minh_thu/audio \
   --speakers training/vi_minh_thu/speakers.json \
-  --base-predictor training/kokoro_vi.pth \
   --device cpu
 ```
 
@@ -646,3 +645,188 @@ unless switching base model.
 After training, register the new voice in
 `src/kokoro_vietnamese/core.py` → `VOICES` dict with an absolute path to the
 extracted `.pt` file.
+
+---
+
+## Training results — giang_my (Dec 2026)
+
+### Stage 1 (train_first.py) — 20 epochs, Dec 13 2026
+
+Config: `configs/config_giang_my_stage1.yml`  
+Base model: `training/kokoro_vi.pth`  
+Log dir: `logs/kokoro-vi-giang_my-v2`  
+Hardware: Apple Silicon (MPS), single GPU  
+Settings: `max_len: 640`, `slmadv_params.max_len: 640`, `batch_percentage: 0.5`, `batch_size: 1`  
+~17 min per epoch; total ~5.5 h
+
+| Epoch | Val loss | acoustic_norm | prosodic_norm |
+|------:|--------:|-------------:|-------------:|
+| 1 | 0.342 | 2.1486 | 0.3935 |
+| 2 | 0.258 | 1.9910 | 0.3935 |
+| 3 | 0.248 | 1.8428 | 0.3935 |
+| 4 | 0.244 | 1.7650 | 0.3935 |
+| 5 | 0.236 | 1.7615 | 0.3935 |
+| 6 | 0.235 | 1.8149 | 0.3935 |
+| 7 | 0.231 | 1.7507 | 0.3935 |
+| 8 | 0.221 | 1.4331 | 0.3935 |
+| 9 | 0.220 | 1.5900 | 0.3935 |
+| 10 | 0.220 | 1.5323 | 0.3935 |
+| 11 | 0.223 | 1.4485 | 0.3935 |
+| 12 | 0.227 | 1.4646 | 0.3935 |
+| 13 | 0.239 | 1.4546 | 0.3935 |
+| 14 | 0.224 | 1.4224 | 0.3935 |
+| 15 | 0.224 | 1.5123 | 0.3935 |
+| 16 | 0.222 | 1.4654 | 0.3935 |
+| **17** | **0.219** ← best | 1.4075 | 0.3935 |
+| 18 | 0.221 | 1.3756 | 0.3935 |
+| 19 | 0.223 | 1.4158 | 0.3935 |
+| 20 | 0.222 | 1.3624 | 0.3935 |
+
+**Notes:**
+- Mel loss dropped from ~0.63 → ~0.19 over 20 epochs (70% reduction). S2S loss from ~7.2 → ~0.76.
+- Val loss plateaued at ~0.220 around epoch 9–10, then reached best of 0.219 at epoch 17.
+- `prosodic_norm` was frozen at 0.3935 throughout — expected for Stage 1 (prosodic encoder is not updated until Stage 2).
+- `acoustic_norm` trended down from 2.15 → 1.36, indicating the model adapted toward the target voice.
+- Best checkpoint: `epoch_1st_00016.pth` / `first_stage.pth` (epoch 17, val 0.219).
+
+---
+
+### Stage 2 (train_second.py) — 20 epochs, Dec 13–14 2026
+
+Config: `configs/config_giang_my_stage2.yml`  
+Checkpoints: `logs/kokoro-vi-giang_my-v2/epoch_2nd_*.pth`  
+Hardware: Apple Silicon (MPS), single GPU  
+Settings: `max_len: 640`, `slmadv_params.max_len: 640`, `batch_percentage: 1.0`, `joint_epoch: 3`, `diff_epoch: 999`  
+~40–50 min per epoch; total ~14 h
+
+| Epoch | Checkpoint | Val loss | Dur loss | F0 loss | acoustic_norm | prosodic_norm |
+|------:|-----------|--------:|--------:|--------:|-------------:|-------------:|
+| 1 | epoch_2nd_00000 | 0.327 | 0.458 | 2.365 | 1.3624 | 1.8375 |
+| 2 | epoch_2nd_00001 | 0.329 | 0.429 | 2.557 | 1.3624 | 1.7501 |
+| 3 | epoch_2nd_00002 | 0.326 | 0.456 | 2.394 | 1.3624 | 1.7097 |
+| 4 ✦ | epoch_2nd_00003 | 0.322 | 0.432 | 2.253 | 1.2659 | 1.7883 |
+| 5 | epoch_2nd_00004 | 0.311 | 0.431 | 2.259 | 1.2328 | 1.4787 |
+| 6 | epoch_2nd_00005 | 0.314 | 0.424 | 2.534 | 1.2194 | 1.5272 |
+| 7 | epoch_2nd_00006 | 0.322 | 0.439 | 2.399 | 1.2428 | 1.6819 |
+| 8 | epoch_2nd_00007 | 0.319 | 0.436 | 2.449 | 1.3164 | 1.5273 |
+| **9** | **epoch_2nd_00008** | **0.305** ← best | 0.444 | 2.225 | 1.2420 | 1.5280 |
+| 10 | epoch_2nd_00009 | 0.328 | 0.451 | 2.617 | 1.1553 | 1.4052 |
+| 11 | epoch_2nd_00010 | 0.312 | 0.436 | 2.212 | 1.1479 | 1.5553 |
+| 12 | epoch_2nd_00011 | 0.311 | 0.414 | 2.220 | 1.1978 | 1.5187 |
+| 13 | epoch_2nd_00012 | 0.313 | 0.445 | 2.267 | 1.2592 | 1.4961 |
+| 14 | epoch_2nd_00013 | 0.322 | 0.422 | 2.452 | 1.1736 | 1.4808 |
+| 15 | epoch_2nd_00014 | 0.316 | 0.424 | 2.368 | 1.1910 | 1.3869 |
+| 16 | epoch_2nd_00015 | 0.314 | 0.450 | 2.290 | 1.2633 | 1.3872 |
+| 17 | epoch_2nd_00016 | 0.320 | 0.449 | 2.259 | 1.1574 | 1.3330 |
+| 18 | epoch_2nd_00017 | 0.313 | 0.424 | 2.223 | 1.1198 | 1.4051 |
+| **19** | **epoch_2nd_00018** | **0.309** | 0.429 | **2.188** ← best F0 | 1.2067 | 1.3991 |
+| 20 | epoch_2nd_00019 | 0.313 | 0.431 | 2.446 | — | — |
+
+✦ First epoch with GAN (joint) training active (`joint_epoch: 3`).
+
+**Notes:**
+- Training was noisy: val loss oscillated 0.305–0.329 from epoch 5 onward without a clear downward trend. Main cause: `batch_percentage: 1.0` (double vs Stage 1) in SLM adversarial training produces high gradient variance.
+- `diff_epoch: 999` → diffusion model never activated. Prosody improvement came from SLM adversarial + GAN only.
+- `prosodic_norm` decreased from 1.84 → ~1.33, indicating the prosodic encoder adapted to the target voice.
+- Occasional large time gaps between steps (18–51 min) on some epochs — likely MPS throttling on long SLM sequences.
+- Best val checkpoint: epoch 9 (`epoch_2nd_00008`, val 0.305). Best F0: epoch 19 (`epoch_2nd_00018`, F0 2.188).
+
+**Recommended voicepack extraction** (use epoch 9 predictor + first_stage style encoder):
+
+```bash
+python scripts/extract_voicepack.py \
+  --model logs/kokoro-vi-giang_my-v2/epoch_2nd_00008.pth \
+  --style-encoder-model logs/kokoro-vi-giang_my-v2/first_stage.pth \
+  --audio-dir dataset_vi_giang_my/audio \
+  --output voices/giang_my.pt
+```
+
+**Test Stage 2 checkpoints:**
+
+```bash
+python scripts/gradio_vietnamese_checkpoint.py \
+  --log-dir logs/kokoro-vi-giang_my-v2 \
+  --cache-dir gradio_cache/giang_my-v2 \
+  --audio-dir dataset_vi_giang_my/audio \
+  --speakers training/vi_giang_my/speakers.json \
+  --device cpu
+```
+
+**Suggestions for a follow-up run:**
+- Reduce `batch_percentage` from 1.0 → 0.5 to lower gradient noise.
+- Lower `diff_epoch` to 10–15 to activate diffusion-based prosody refinement.
+- Extend to 30–40 epochs; Stage 2 had not clearly converged at epoch 20.
+
+---
+
+## Training results — thu_minh (Dec 2026)
+
+### Stage 2 (train_second.py) — 20 epochs, Dec 14–15 2026
+
+Config: `configs/config_thu_minh_stage2.yml`  
+Checkpoints: `logs/kokoro-vi-thu_minh-v2/epoch_2nd_*.pth`  
+Hardware: Apple Silicon (MPS), single GPU  
+Settings: `joint_epoch: 3`, 146 steps/epoch
+
+> **Resume during epoch 5:** The first run was interrupted at step 60 of epoch 5. Training was resumed from `epoch_2nd_00003.pth` (after epoch 4); epoch 5 restarted from step 1. All validation losses below are from completed epochs.
+
+| Epoch | Checkpoint | Val loss | Dur loss | F0 loss | acoustic_norm | prosodic_norm |
+|------:|-----------|--------:|--------:|--------:|-------------:|-------------:|
+| 1 | epoch_2nd_00000 | 0.297 | 0.430 | 2.100 | 1.4471 | 2.1296 |
+| 2 | epoch_2nd_00001 | 0.301 | 0.444 | 2.238 | 1.4471 | 2.1256 |
+| 3 | epoch_2nd_00002 | 0.295 | 0.398 | 2.210 | 1.4471 | 1.9074 |
+| 4 ✦ | epoch_2nd_00003 | 0.282 | 0.416 | 2.053 | 1.2674 | 1.8252 |
+| 5 † | epoch_2nd_00004 | 0.285 | 0.395 | 2.100 | 1.2737 | 1.6727 |
+| 6 | epoch_2nd_00005 | 0.280 | 0.396 | 2.117 | 1.3598 | 1.7307 |
+| 7 | epoch_2nd_00006 | 0.282 | 0.390 | 2.093 | 1.2598 | 1.5350 |
+| 8 | epoch_2nd_00007 | 0.281 | 0.420 | 2.136 | 1.1745 | 1.5571 |
+| 9 | epoch_2nd_00008 | 0.282 | 0.391 | 2.073 | 1.1807 | 1.4875 |
+| 10 | epoch_2nd_00009 | 0.291 | 0.391 | 2.049 | 1.2535 | 1.6152 |
+| **11** | **epoch_2nd_00010** | **0.279** ← best | 0.386 | 2.016 | 1.3294 | 1.5179 |
+| 12 | epoch_2nd_00011 | 0.282 | 0.420 | 2.139 | 1.3640 | 1.5712 |
+| 13 | epoch_2nd_00012 | 0.287 | 0.390 | 2.115 | 1.2823 | 1.4385 |
+| 14 | epoch_2nd_00013 | 0.286 | 0.385 | 2.092 | 1.2478 | 1.5331 |
+| 15 | epoch_2nd_00014 | 0.298 | 0.382 | 2.143 | 1.2397 | 1.4447 |
+| 16 | epoch_2nd_00015 | 0.282 | 0.390 | 1.995 | 1.1647 | 1.5174 |
+| 17 | epoch_2nd_00016 | 0.282 | 0.380 | 2.048 | 1.2335 | 1.4162 |
+| **18** | **epoch_2nd_00017** | **0.279** ← best | **0.374** ← best Dur | 1.980 | 1.3075 | 1.4680 |
+| 19 | epoch_2nd_00018 | 0.282 | 0.379 | 1.997 | 1.1783 | 1.4555 |
+| 20 | epoch_2nd_00019 | 0.285 | 0.396 | **1.942** ← best F0 | 1.2409 | 1.3994 |
+
+✦ First epoch with GAN (joint) training active (`joint_epoch: 3`).  
+† Resumed from `epoch_2nd_00003.pth` after interruption at step 60.
+
+**Notes:**
+- Val loss dropped sharply from 0.297 → 0.282 when GAN training activated at epoch 4, then plateaued around 0.279–0.285 from epoch 6 onward — model reached saturation with the available data.
+- F0 loss improved steadily: 2.100 → 1.942 (best at epoch 20), indicating progressively better tonal accuracy — important for Vietnamese 6-tone system.
+- Duration loss trended down: 0.430 → 0.374 (best at epoch 18), indicating more natural speech rhythm.
+- `prosodic_norm` converged from 2.13 → 1.40, approaching the stage 1 baseline (1.4471) — the prosodic encoder adapted to thu_minh's voice characteristics.
+- `acoustic_norm` fluctuated around 1.17–1.37 (below baseline of 1.4471) — normal for a converged model.
+- Several epochs had large TensorBoard inference time spikes (epochs 4, 12, 13, 15, 17) — likely MPS resource contention, did not affect training.
+- Best val checkpoint: epoch 11 or epoch 18 (both val 0.279). Epoch 18 is preferred as it also has the best duration loss (0.374).
+
+**Recommended voicepack extraction** (epoch 18 predictor + first_stage style encoder):
+
+```bash
+python scripts/extract_voicepack.py \
+  --model logs/kokoro-vi-thu_minh-v2/epoch_2nd_00017.pth \
+  --style-encoder-model logs/kokoro-vi-thu_minh-v2/first_stage.pth \
+  --audio-dir dataset_vi_thu_minh/audio \
+  --output voices/thu_minh.pt
+```
+
+**Test Stage 2 checkpoints:**
+
+```bash
+python scripts/gradio_vietnamese_checkpoint.py \
+  --log-dir logs/kokoro-vi-thu_minh-v2 \
+  --cache-dir gradio_cache/thu_minh-v2 \
+  --audio-dir dataset_vi_thu_minh/audio \
+  --speakers training/vi_thu_minh/speakers.json \
+  --device cpu
+```
+
+**Suggestions for a follow-up run:**
+- Extend to 30–40 epochs with a lower learning rate; val loss had not fully converged.
+- Try reducing `batch_percentage` to lower gradient noise if val loss remains noisy.
+- Lower `diff_epoch` to 10–15 to activate diffusion-based prosody refinement.
