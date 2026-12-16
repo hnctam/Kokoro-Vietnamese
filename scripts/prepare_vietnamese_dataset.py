@@ -112,7 +112,9 @@ def assert_vocab_compatible(phonemes: str) -> None:
 
 
 def create_phonemizer():
-    return VietnameseG2P()
+    from kokoro_vietnamese.vi_g2p import create_vi_g2p
+
+    return create_vi_g2p()
 
 
 def phonemize_text(text: str, g2p=None) -> str:

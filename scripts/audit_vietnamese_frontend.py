@@ -93,9 +93,9 @@ def word_counts(texts: list[str], include_ascii: bool) -> Counter[str]:
 
 
 def phonemize_words(counts: Counter[str]) -> list[WordPhonemes]:
-    from vig2p import VietnameseG2P
+    from kokoro_vietnamese.vi_g2p import create_vi_g2p
 
-    g2p = VietnameseG2P()
+    g2p = create_vi_g2p()
     rows = []
     for word, count in counts.items():
         fixed = g2p.many([word])[0]

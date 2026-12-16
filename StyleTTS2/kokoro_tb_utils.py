@@ -67,9 +67,9 @@ def prepare_test_tokens(text_cleaner):
     fail G2P or produce sequences longer than 510 tokens are skipped.
     """
     try:
-        from vig2p import VietnameseG2P
+        from kokoro_vietnamese.vi_g2p import create_vi_g2p
 
-        g2p = VietnameseG2P()
+        g2p = create_vi_g2p()
     except Exception as e:
         logger.warning(f"Could not load vig2p for TensorBoard inference: {e}")
         return []

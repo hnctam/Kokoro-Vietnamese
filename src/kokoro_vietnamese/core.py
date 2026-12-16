@@ -87,9 +87,9 @@ def normalize_audio(audio: np.ndarray, peak: float | None = DEFAULT_NORMALIZE_PE
 
 
 def phonemize(text: str) -> str:
-    from vig2p import phonemize_text
+    from .vi_g2p import phonemize as _phonemize
 
-    return phonemize_text(text)
+    return _phonemize(text)
 
 
 def list_voices() -> list[str]:
