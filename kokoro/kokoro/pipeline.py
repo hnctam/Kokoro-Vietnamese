@@ -199,8 +199,8 @@ class KPipeline:
                 raise
         elif lang_code == 'v':
             try:
-                from vig2p import VietnameseG2P
-                self.g2p = VietnameseG2P()
+                from kokoro_vietnamese.vi_g2p import create_vi_g2p
+                self.g2p = create_vi_g2p()
             except ImportError:
                 logger.error("You need to `pip install vig2p` to use lang_code='v'")
                 raise
