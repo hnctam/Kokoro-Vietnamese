@@ -5,18 +5,19 @@ epochs_2nd: 20
 save_freq: 1
 pretrained_model: "training/kokoro_vi.pth"
 first_stage_path: "first_stage.pth"
+#second_stage_resume_path: "epoch_2nd_00001.pth"
 load_only_params: true
 second_stage_load_pretrained: false
 
-# Single-speaker fine-tuning config for voice: minh_thu (Stage 2)
+# Single-speaker fine-tuning config for voice: my_linh (Stage 2)
 # Base model: Kokoro-Vietnamese larvoice (tiếng Việt) thay vì kokoro_base (tiếng Anh)
-log_dir: "logs/kokoro-vi-minh_thu-v2"
+log_dir: "logs/kokoro-vi-my_linh-v1"
 
 data_params:
-  train_data: "training/vi_minh_thu/train_list.txt"
-  val_data: "training/vi_minh_thu/val_list.txt"
-  root_path: "dataset_vi_minh_thu"
-  OOD_data: "training/vi_minh_thu/OOD_texts.txt"
+  train_data: "training/vi_my_linh/train_list.txt"
+  val_data: "training/vi_my_linh/val_list.txt"
+  root_path: "dataset_vi_my_linh"
+  OOD_data: "training/vi_my_linh/OOD_texts.txt"
   min_length: 50
   num_workers: 4
 

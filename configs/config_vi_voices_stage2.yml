@@ -1,23 +1,23 @@
 batch_size: 1
-epochs: 20
-epochs_1st: 20
-epochs_2nd: 20
+epochs: 40
+epochs_1st: 40
+epochs_2nd: 40
 save_freq: 1
 pretrained_model: "training/kokoro_vi.pth"
 first_stage_path: "first_stage.pth"
-#second_stage_resume_path: "epoch_2nd_00001.pth"
+second_stage_resume_path: "epoch_2nd_00029.pth"
 load_only_params: true
 second_stage_load_pretrained: false
 
-# Single-speaker fine-tuning config for voice: thu_minh (Stage 2)
-# Base model: Kokoro-Vietnamese larvoice (tiếng Việt) thay vì kokoro_base (tiếng Anh)
-log_dir: "logs/kokoro-vi-thu_minh-v2"
+# Multi-speaker fine-tuning config — all VI voices (Stage 2)
+# Base model: Kokoro-Vietnamese (tiếng Việt)
+log_dir: "logs/kokoro-vi-voices-v1"
 
 data_params:
-  train_data: "training/vi_thu_minh/train_list.txt"
-  val_data: "training/vi_thu_minh/val_list.txt"
-  root_path: "dataset_vi_thu_minh"
-  OOD_data: "training/vi_thu_minh/OOD_texts.txt"
+  train_data: "training/vi_voices/train_list.txt"
+  val_data: "training/vi_voices/val_list.txt"
+  root_path: "dataset_vi_voices"
+  OOD_data: "training/vi_voices/OOD_texts.txt"
   min_length: 50
   num_workers: 4
 
@@ -37,7 +37,7 @@ model_params:
   hidden_dim: 512
   style_dim: 128
   max_dur: 50
-  multispeaker: false
+  multispeaker: true
   n_mels: 80
   dropout: 0.2
   n_layer: 3
@@ -91,16 +91,16 @@ loss_params:
   lambda_s2s: 1.0
   lambda_mono: 1.0
   lambda_slm: 1.0
-  lambda_diff: 0.0
+  lambda_diff: 1.0
   lambda_sty: 0.0
   TMA_epoch: 0
-  diff_epoch: 999
+  diff_epoch: 30
   joint_epoch: 3
 
 optimizer_params:
-  lr: 0.0001
-  bert_lr: 0.00001
-  ft_lr: 0.0001
+  lr: 0.00005
+  bert_lr: 0.000005
+  ft_lr: 0.00005
 
 F0_path: "StyleTTS2/Utils/JDC/bst.t7"
 ASR_config: "StyleTTS2/Utils/ASR/config.yml"

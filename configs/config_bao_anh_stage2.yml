@@ -8,15 +8,15 @@ first_stage_path: "first_stage.pth"
 load_only_params: true
 second_stage_load_pretrained: false
 
-# Single-speaker fine-tuning config for voice: giang_my (Stage 2)
+# Single-speaker fine-tuning config for voice: bao_anh (Stage 2)
 # Base model: Kokoro-Vietnamese larvoice (tiếng Việt) thay vì kokoro_base (tiếng Anh)
-log_dir: "logs/kokoro-vi-giang_my-v2"
+log_dir: "logs/kokoro-vi-bao_anh-v2"
 
 data_params:
-  train_data: "training/vi_giang_my/train_list.txt"
-  val_data: "training/vi_giang_my/val_list.txt"
-  root_path: "dataset_vi_giang_my"
-  OOD_data: "training/vi_giang_my/OOD_texts.txt"
+  train_data: "training/vi_bao_anh/train_list.txt"
+  val_data: "training/vi_bao_anh/val_list.txt"
+  root_path: "dataset_vi_bao_anh"
+  OOD_data: "training/vi_bao_anh/OOD_texts.txt"
   min_length: 50
   num_workers: 4
 

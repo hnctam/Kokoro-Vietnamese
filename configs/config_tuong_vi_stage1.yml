@@ -9,15 +9,15 @@ first_stage_path: "first_stage.pth"
 load_only_params: true
 second_stage_load_pretrained: false
 
-# Single-speaker fine-tuning config for voice: thu_minh
+# Single-speaker fine-tuning config for voice: tuong_vi
 # Base model: Kokoro-Vietnamese larvoice (Tiếng Việt) thay vì kokoro_base (tiếng Anh)
-log_dir: "logs/kokoro-vi-thu_minh-v2"
+log_dir: "logs/kokoro-vi-tuong_vi-v2"
 
 data_params:
-  train_data: "training/vi_thu_minh/train_list.txt"
-  val_data: "training/vi_thu_minh/val_list.txt"
-  root_path: "dataset_vi_thu_minh"
-  OOD_data: "training/vi_thu_minh/OOD_texts.txt"
+  train_data: "training/vi_tuong_vi/train_list.txt"
+  val_data: "training/vi_tuong_vi/val_list.txt"
+  root_path: "dataset_vi_tuong_vi"
+  OOD_data: "training/vi_tuong_vi/OOD_texts.txt"
   min_length: 50
   num_workers: 4
 
